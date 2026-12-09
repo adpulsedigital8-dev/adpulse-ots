@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adpulse-ots-v50.9';
+const CACHE_NAME = 'adpulse-ots-v51.0';
 
 const PRECACHE_ASSETS = [
   '/',

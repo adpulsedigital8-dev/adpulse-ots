@@ -669,7 +669,6 @@ body.guest-presentation .main {
   box-shadow: 0 6px 22px rgba(0,0,0,0.5);
   border: 1px solid rgba(255,255,255,0.15);
   pointer-events: auto;
-}
   max-width: calc(100% - 380px);
   overflow-x: auto;
 }
@@ -765,7 +764,7 @@ body.guest-presentation .main {
   position: fixed !important;
   bottom: 24px !important;
   right: 24px !important;
-  z-index: 9500 !important;
+  z-index: 45 !important;
   display: flex !important;
   align-items: center !important;
   gap: 10px !important;
@@ -778,7 +777,12 @@ body.guest-presentation .main {
   font-size: 13.5px !important;
   cursor: pointer !important;
   box-shadow: 0 12px 32px rgba(217, 22, 29, 0.45) !important;
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease !important;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, opacity 0.18s ease !important;
+}
+body:has(#layer:not(:empty)) .ai-chat-fab {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: scale(0.9) !important;
 }
 .ai-chat-fab:hover {
   transform: translateY(-3px) scale(1.03) !important;
@@ -1076,7 +1080,7 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;text-wrap:balance;marg
 .btn{text-decoration:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;min-height:42px;transition:transform .12s,box-shadow .2s,background .2s;white-space:nowrap}
 .btn:hover{background:var(--surface2)}
 .btn:active{transform:scale(.97)}
-.btn svg{width:18px;height:18px}
+.btn svg{width:18px;height:18px;flex-shrink:0}
 .btn.pri{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 8px 20px -10px var(--pink)}
 .btn.pri:hover{filter:brightness(1.06)}
 .btn.cy{background:var(--grad2);color:#fff;border-color:transparent}
@@ -1244,7 +1248,8 @@ table.t img{width:56px;height:38px;object-fit:cover;border-radius:7px;display:bl
 .ring .fg{stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
 .camp .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px;color:var(--muted);font-weight:600}
 .camp .stats b{display:block;color:var(--ink);font-size:18px;font-family:var(--display)}
-.camp .ft{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.camp .ft{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.camp .ft .btn.sm{min-height:32px;padding:5px 10px;font-size:12px}
 
 /* drawer & modal */
 .scrim{position:fixed;inset:0;background:rgba(12,9,23,.5);backdrop-filter:blur(3px);z-index:60;animation:fade .25s ease both}
@@ -1271,15 +1276,29 @@ table.t img{width:56px;height:38px;object-fit:cover;border-radius:7px;display:bl
 .toast button{background:transparent;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);color:var(--bg);border-radius:9px;padding:6px 12px;font-weight:700;cursor:pointer}
 @media (max-width:860px){.toast{bottom:96px}}
 
-/* Campaign Creation Modal — Expanded & Mobile Responsive */
-.camp-modal{width:min(840px,calc(100% - 24px))!important;max-height:min(92vh,900px)!important}
-.camp-modal.pc-expanded-modal{width:min(1420px,calc(100% - 20px))!important;max-height:94vh!important;height:min(94vh,920px)!important}
-.pc-expanded-modal .camp-picklist{max-height:calc(94vh - 290px)!important;min-height:480px!important}
-.pc-expanded-modal .camp-site-thumb{width:130px!important;height:88px!important}
+/* Campaign & Propose Modals — Sticky Footers, Zero Button Clipping & Mobile/Laptop Responsive */
+.camp-modal{width:min(840px,calc(100vw - 24px))!important;max-height:min(92dvh,880px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+.camp-modal>form{display:flex;flex-direction:column;height:100%;max-height:inherit;min-height:0;overflow:hidden}
+.camp-modal .mh{flex:none}
+.camp-modal .mb{flex:1 1 auto;min-height:0;overflow-y:auto}
+.camp-modal .mf,.pcm-footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 20px;border-top:1.5px solid var(--line);background:var(--surface);z-index:5}
+.camp-modal.pc-expanded-modal{width:min(1420px,calc(100vw - 20px))!important;height:min(92dvh,900px)!important;max-height:calc(100dvh - 16px)!important}
+.camp-modal.pc-expanded-modal.pc-fullscreen{width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;border:0!important}
+.pc-expanded-modal .mb{overflow:hidden!important}
+.pc-expanded-modal .camp-picklist{flex:1 1 auto!important;min-height:120px!important;max-height:none!important}
+.pc-expanded-modal .camp-site-thumb{width:120px!important;height:80px!important}
 .pc-expanded-modal .camp-site-item input[type="checkbox"]{width:22px!important;height:22px!important;accent-color:#D9161D!important}
+@media (max-height:800px){
+  .camp-modal.pc-expanded-modal{height:calc(100dvh - 14px)!important;max-height:calc(100dvh - 14px)!important}
+  .pc-expanded-modal .mh{padding:10px 18px!important}
+  .pc-expanded-modal .mb{padding:10px 18px!important;gap:8px!important}
+  .pc-expanded-modal .pcm-footer{padding:10px 18px!important}
+  .pc-expanded-modal .camp-site-thumb{width:96px!important;height:66px!important}
+  .pc-expanded-modal .camp-site-item{padding:8px 12px!important;margin-bottom:6px!important}
+}
 /* Google 3D Studio & 3D Site Inspection Modals — Perfectly Centered */
 .gmp-3d-modal{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;z-index:62!important;margin:0!important;max-height:94vh!important}
-.camp-picklist{max-height:min(48vh,450px)!important;overflow-y:auto!important;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.camp-picklist{max-height:clamp(180px,34vh,360px)!important;overflow-y:auto!important;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .camp-site-item{display:flex!important;align-items:center!important;gap:12px!important;padding:10px 14px!important;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s ease,border-color .15s ease;user-select:none}
 .camp-site-item[hidden],
 .camp-site-item.is-hidden {
@@ -1644,9 +1663,9 @@ body.client .tabs{display:none}
 <script src="/claude-shim.js?v=3.1"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="/master_sites_2026.js?v=48.0"></script>
-  <script src="/master_campaigns_2026.js?v=48.0"></script>
-  <script src="/vendor_preview_2026.js?v=50.9"></script>
+  <script src="/master_sites_2026.js?v=51.0"></script>
+  <script src="/master_campaigns_2026.js?v=51.0"></script>
+  <script src="/vendor_preview_2026.js?v=51.0"></script>
 </head>
 <body>
 
@@ -1760,6 +1779,19 @@ const memBlobs={}; // local-mode photo sources
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+function numSqft(s){
+  if(!s||typeof s!=="object")return 0;
+  const w=+(s.widthFt||s.width||0),h=+(s.heightFt||s.height||0);
+  if(typeof s.sqft==="number"&&isFinite(s.sqft)&&s.sqft>0)return Math.round(s.sqft);
+  const raw=String(s.sqft??s.excelSqft??"").trim();
+  if(raw){
+    const mq=raw.match(/qty\s*(\d+)/i);
+    if(mq){const q=parseInt(mq[1],10)||1;return(w>0&&h>0)?Math.round(w*h*q):q;}
+    const cleaned=parseFloat(raw.replace(/,/g,"").replace(/[^0-9.]/g,""));
+    if(isFinite(cleaned)&&cleaned>0)return Math.round(cleaned);
+  }
+  return(w>0&&h>0)?Math.round(w*h):0;
+}
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 S.archivedSites = ls.get("adpulse_archived_sites", []);
 function saveArchivedSites(){ ls.set("adpulse_archived_sites", S.archivedSites || []); }
@@ -4777,7 +4809,7 @@ const OOHSiteAIChatbot = {
     if (/^(hi|hello|salam|assalam|aoa|hey|help|summary|overview|system|poora|kya hai|all sites)/i.test(q) || q.includes("summary")) {
       const vendors = [...new Set(masterSites.map(s => s.vendor).filter(Boolean))];
       const vpVendors = [...new Set(vpSites.map(s => s.vendor).filter(Boolean))];
-      const totalSqft = masterSites.reduce((sum, s) => sum + (+s.sqft || ((+s.widthFt||0)*(+s.heightFt||0))), 0);
+      const totalSqft = masterSites.reduce((sum, s) => sum + numSqft(s), 0);
       return {
         html: `
           <div style="font-weight:800;font-size:14.5px;color:#D9161D;margin-bottom:6px">📊 AdPulse OOH Tracking System — Inventory Summary</div>
@@ -5305,8 +5337,9 @@ function applyInlineTableEdit(siteId, field, rawVal){
     s.excelSqft = String(s.sqft);
   }
   else if (field === "sqft") {
-    s.sqft = /^\d+$/.test(val) ? parseInt(val, 10) : val;
     s.excelSqft = val;
+    s.sqft = numSqft({ ...s, sqft: val });
+    invalidateVendorPreviewCache();
   }
   else if (field === "startDate") {
     s.startDate = s.bookedFrom = val;
@@ -5576,7 +5609,7 @@ function openSite(id,editMode){
       ${!isNew&&RO()&&d.lat?`<div class="row" style="flex-wrap:wrap"><a class="btn sm cy" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(d.lat+','+d.lng)}&travelmode=driving" target="_blank" rel="noopener">${ICON.pin}Start 3D Navigation</a><button class="btn sm" data-act="view3d" data-id="${d.id}">🌍 3D Earth View</button><a class="btn sm" href="${mapsUrl(d)}" target="_blank" rel="noopener">Open in Maps</a></div>`:""}
       ${!isNew&&!RO()?`<div class="row" style="flex-wrap:wrap;gap:6px;margin:8px 0"><button class="btn sm cy" data-act="scanhoarding" data-id="${d.id}" title="Scan hoarding image with AI to detect Brand Logo and Tagline">🔍 Scan AI</button><button class="btn sm" data-act="addphoto" data-id="${d.id}">${ICON.cam}Add photo / video</button>${d.lat?`<a class="btn sm cy" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(d.lat+','+d.lng)}&travelmode=driving" target="_blank" rel="noopener">${ICON.pin}3D Nav</a><button class="btn sm" data-act="view3d" data-id="${d.id}">🌍 3D Earth</button>`:""}<span class="sp"></span><button class="btn sm danger" data-act="sitedel" data-id="${d.id}">Delete</button></div>`:""}
       ${!isNew&&!edit&&!RO()?`<div style="margin-bottom:12px"><div class="eyebrow" style="margin-bottom:6px">Quick status</div><div class="chips">${["available","booked","maintenance"].map(k=>`<button class="chip st ${k} ${d.status===k?"on":""}" data-act="quickst" data-id="${d.id}" data-v="${k}">${STATUS[k]}</button>`).join("")}</div></div>`:""}
-      ${edit?`<form id="siteForm" data-id="${d.id}" data-new="${isNew?1:""}">${form}<div class="row" style="margin-top:16px;gap:8px"><button class="btn pri" type="submit" style="flex:1;justify-content:center;font-weight:700">💾 ${isNew?"Create site":"Save Changes"}</button>${!isNew?`<button type="button" class="btn" data-act="siteview" data-id="${d.id}" style="font-weight:600">Cancel</button>`:""}</div></form>`:info}
+      ${edit?`<form id="siteForm" data-id="${d.id}" data-new="${isNew?1:""}">${form}<div class="row" style="position:sticky;bottom:0;z-index:5;background:var(--bg);padding:12px 0 6px;margin-top:16px;border-top:1px solid var(--line);gap:8px"><button class="btn pri" type="submit" style="flex:1;justify-content:center;font-weight:700">💾 ${isNew?"Create site":"Save Changes"}</button>${!isNew?`<button type="button" class="btn" data-act="siteview" data-id="${d.id}" style="font-weight:600">Cancel</button>`:""}</div></form>`:info}
     </div></aside>`);
 
   // Wire Drawer Restore Site button
@@ -5772,8 +5805,8 @@ function readForm(root,p,d){
     medium:g("excelmedium")?g("excelmedium").value.trim().toUpperCase():(d.medium||d.excelMedium||(d.media||"").toUpperCase()),
     width:w,
     height:h,
-    sqft:g("sqft")&&g("sqft").value.trim()?g("sqft").value.trim():(w*h),
-    excelSqft:g("sqft")&&g("sqft").value.trim()?g("sqft").value.trim():String(w*h),
+    sqft:g("sqft")&&g("sqft").value.trim()?numSqft({widthFt:w,heightFt:h,sqft:g("sqft").value.trim()}):Math.round(w*h),
+    excelSqft:g("sqft")&&g("sqft").value.trim()?g("sqft").value.trim():String(Math.round(w*h)),
     startDate:g("startdate")?g("startdate").value.trim():(d.startDate||""),
     endDate:g("enddate")?g("enddate").value.trim():(d.endDate||""),
     excelAvailability:g("availability")?g("availability").value.trim():(d.excelAvailability||d.availability||""),
@@ -6443,7 +6476,7 @@ function campCard(c){
     <div class="stats"><div><b>${sites.length}</b>Sites</div><div><b>${done}/${sites.length}</b>Monitored</div><div><b>${(()=>{const o=sites.reduce((a,x)=>a+otsOf(x),0);return o?"~"+fmtK(o):areas.length})()}</b>${sites.some(x=>otsOf(x))?"Daily OTS":"Areas"}</div><div><b>${isProposed ? "Proposed" : (left==null?"—":left<0?"Ended":left)}</b>${isProposed ? "Status" : (left!=null&&left>=0?"Days left":"Status")}</div></div></div>
    ${timeline(c)}
    <div style="padding:0 18px 8px;display:flex;gap:6px;overflow-x:auto">
-     ${sites.map(s=>`<div data-act="site" data-id="${s.id}" title="S#${s.sNo||''} · ${esc(s.code)} · ${esc(s.name||s.location)}" style="flex:none;width:54px;cursor:pointer;text-align:center"><img src="${esc(s.photo || thumbOf(s) || placeholder(s))}" alt="${esc(s.code)}" loading="lazy" data-sid="${s.id}" onerror="phFix(this)" style="width:54px;height:36px;object-fit:cover;border-radius:6px;border:1px solid var(--border);display:block"><span class="mono" style="font-size:9px;font-weight:800;color:var(--ink)">${esc(s.code)}</span></div>`).join("")}
+     ${sites.map(s=>`<div data-act="${String(s.id).startsWith('vp-')?'vpsite':'site'}" data-id="${s.id}" title="S#${s.sNo||''} · ${esc(s.code)} · ${esc(s.name||s.location)}" style="flex:none;width:54px;cursor:pointer;text-align:center"><img src="${esc(s.photo || thumbOf(s) || placeholder(s))}" alt="${esc(s.code)}" loading="lazy" data-sid="${s.id}" onerror="phFix(this)" style="width:54px;height:36px;object-fit:cover;border-radius:6px;border:1px solid var(--border);display:block"><span class="mono" style="font-size:9px;font-weight:800;color:var(--ink)">${esc(s.code)}</span></div>`).join("")}
    </div>
    <div style="padding:0 18px 12px;font-size:12px;color:var(--muted);font-weight:600">${areas.slice(0,5).map(esc).join(" · ")||"No sites added yet"}</div>
    <div class="ft"><button class="btn sm pri" data-act="camppresentation" data-id="${c.id}" style="background:linear-gradient(135deg,#D9161D,#F26A21);color:#fff;font-weight:700">📊 Presentation</button><button class="btn sm" data-act="campsites" data-id="${c.id}">View sites</button><button class="btn sm" data-act="editcamp" data-id="${c.id}">Edit</button><span class="sp"></span><button class="btn sm" data-act="sharecamp" data-id="${c.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:middle;margin-right:4px"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Share link</button><button class="btn sm pri" data-act="campdeck" data-id="${c.id}">${ICON.deck}Generate deck</button></div></article>`;
@@ -6497,8 +6530,8 @@ function openCamp(id){
      </div>
    </div>
    <label class="row" style="font-weight:600;font-size:12.5px;flex-wrap:nowrap;align-items:flex-start;background:var(--surface2);padding:9px 12px;border-radius:10px;border:1px solid var(--border)"><input type="checkbox" id="cBook" checked style="width:18px;height:18px;accent-color:var(--violet);flex:none;margin-top:2px"><span>Book the selected sites for the campaign dates. Sites booked by another brand in these dates are skipped.</span></label>
-   <div class="picklist camp-picklist" id="cPick">${list()||'<p style="padding:14px;color:var(--muted);text-align:center">No sites found.</p>'}</div>
-   <div class="row" style="gap:10px;flex-wrap:wrap">${id?`<button type="button" class="btn danger" data-act="campdel" data-id="${c.id}">Delete</button>`:""}<span class="sp"></span><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri" type="submit" style="min-width:140px;justify-content:center">${id?"Save Campaign":"Create campaign"}</button></div></div></form></div>`);
+   <div class="picklist camp-picklist" id="cPick">${list()||'<p style="padding:14px;color:var(--muted);text-align:center">No sites found.</p>'}</div></div>
+   <div class="mf">${id?`<button type="button" class="btn danger" data-act="campdel" data-id="${c.id}">Delete</button>`:""}<span class="sp"></span><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri" type="submit" style="min-width:150px;justify-content:center">${id?"Save Campaign":"Create campaign"}</button></div></form></div>`);
   $("#cColor").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;c.color=b.dataset.v;$$("#cColor .chip").forEach(x=>x.style.borderColor=x===b?"var(--ink)":"transparent")};
   function updateCampCount(){const el=$("#cCnt");if(el)el.textContent=ids.size+" selected"}
   $("#cPick").onchange=e=>{
@@ -6948,7 +6981,7 @@ function getAllProposalSitesPool() {
   const master = S.sites.map(s => {
     const w = +(s.widthFt || s.width || 60);
     const h = +(s.heightFt || s.height || 20);
-    const sq = s.sqft || (w * h);
+    const sq = numSqft(s) || Math.round(w * h);
     return {
       ...s,
       id: s.id,
@@ -6978,7 +7011,7 @@ function getAllProposalSitesPool() {
   const vp = vpRaw.map(s => {
     const w = +(s.widthFt || 60);
     const h = +(s.heightFt || 20);
-    const sq = s.sqft || (w * h);
+    const sq = numSqft(s) || Math.round(w * h);
     return {
       ...s,
       id: s.id,
@@ -7242,22 +7275,23 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
           </div>
 
           <!-- Picklist Container -->
-          <div class="picklist camp-picklist" id="pcmPickList" style="flex:1;min-height:360px;max-height:calc(94vh - 310px);overflow-y:auto;border:1.5px solid var(--border);border-radius:14px;background:var(--surface2);padding:10px">
+          <div class="picklist camp-picklist" id="pcmPickList" style="flex:1 1 auto;min-height:120px;overflow-y:auto;border:1.5px solid var(--border);border-radius:14px;background:var(--surface2);padding:10px">
             ${renderPickItems()}
           </div>
 
-          <!-- Bottom Action Bar -->
-          <div class="row" style="gap:12px;flex-wrap:wrap;align-items:center;padding-top:10px;border-top:1px solid var(--border);flex:none;background:var(--surface)">
-            <div style="display:flex;align-items:center;gap:8px">
-              <span style="font-size:13px;color:var(--muted);font-weight:700">✨ Click any site to select/deselect</span>
-              <span id="pcmStatsSummary" style="font-size:12.5px;font-weight:800;color:#D9161D"></span>
-            </div>
-            <span class="sp"></span>
-            <button type="button" class="btn ghost" data-act="close" style="font-weight:700;padding:8px 16px">Cancel</button>
-            <button type="button" class="btn" id="pcmSaveCampBtn" style="font-weight:800;padding:8px 16px">💾 Save as Proposed Campaign</button>
-            <button type="button" class="btn pri" id="pcmGenPptBtn" style="min-width:210px;justify-content:center;font-weight:900;font-size:14px;padding:9px 20px;background:linear-gradient(135deg,#D9161D,#F26A21);box-shadow:0 4px 14px rgba(217,22,29,0.35)">📊 Generate Proposal PPT</button>
-          </div>
+        </div>
 
+        <!-- Sticky Bottom Action Bar (Never Clips or Overlaps) -->
+        <div class="pcm-footer">
+          <div style="display:flex;align-items:center;gap:8px;flex:1 1 220px;min-width:0;overflow:hidden">
+            <span style="font-size:12.5px;color:var(--muted);font-weight:700;white-space:nowrap">✨ Click any site to select/deselect</span>
+            <span id="pcmStatsSummary" style="font-size:12.5px;font-weight:800;color:#D9161D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex:none;flex-wrap:wrap;margin-left:auto">
+            <button type="button" class="btn ghost" data-act="close" style="font-weight:700;padding:8px 16px;min-height:40px">Cancel</button>
+            <button type="button" class="btn" id="pcmSaveCampBtn" style="font-weight:800;padding:8px 16px;min-height:40px">💾 Save as Proposed Campaign</button>
+            <button type="button" class="btn pri" id="pcmGenPptBtn" style="min-width:205px;min-height:40px;justify-content:center;font-weight:900;font-size:14px;padding:8px 20px;background:linear-gradient(135deg,#D9161D,#F26A21);box-shadow:0 4px 14px rgba(217,22,29,0.35)">📊 Generate Proposal PPT</button>
+          </div>
         </div>
       </form>
     </div>`);
@@ -7281,7 +7315,7 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
     }
     const sumEl = $("#pcmStatsSummary");
     if (sumEl && PCF.selected.size > 0) {
-      const sqft = selSites.reduce((acc, s) => acc + (s.sqft || 0), 0);
+      const sqft = selSites.reduce((acc, s) => acc + numSqft(s), 0);
       sumEl.textContent = `· ${sqft.toLocaleString()} Total SQFT · ${vCount} Media Provider${vCount > 1 ? 's' : ''}`;
     } else if (sumEl) {
       sumEl.textContent = "";
@@ -7536,7 +7570,7 @@ function vProposeCampaign() {
 
   // Metrics for selected sites
   const selectedList = allPool.filter(s => PCF.selected.has(s.id));
-  const totalSqft = selectedList.reduce((acc, s) => acc + (s.sqft || 0), 0);
+  const totalSqft = selectedList.reduce((acc, s) => acc + numSqft(s), 0);
   const totalRateNum = selectedList.reduce((acc, s) => acc + parseRateNum(s.rate), 0);
   const availSelected = selectedList.filter(s => s.status === "available").length;
 
@@ -7743,7 +7777,7 @@ function vProposeCampaign() {
   }
 
   const floatingDock = PCF.selected.size > 0 ? `
-    <div style="position:fixed;bottom:22px;right:22px;z-index:9999;background:linear-gradient(135deg,#1C1A1B,#2D2628);color:#FFFFFF;padding:12px 20px;border-radius:16px;border:1.5px solid #D9161D;box-shadow:0 12px 36px rgba(0,0,0,0.65);display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <div style="position:fixed;bottom:82px;right:24px;z-index:46;background:linear-gradient(135deg,#1C1A1B,#2D2628);color:#FFFFFF;padding:12px 20px;border-radius:16px;border:1.5px solid #D9161D;box-shadow:0 12px 36px rgba(0,0,0,0.65);display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:calc(100vw - 32px)">
       <div>
         <div style="font-weight:800;font-size:14px;letter-spacing:0.3px">📋 ${PCF.selected.size} Sites Selected for Proposal</div>
         <div style="font-size:11.5px;color:#FCA5A5">${totalSqft.toLocaleString()} Total SQFT · ${availSelected} Immediate Available</div>
@@ -7800,7 +7834,7 @@ function getVendorPreviewSites() {
   const raw = window.VENDOR_PREVIEW_SITES_2026 || [];
   if (!raw.length && !_vpFetching) {
     _vpFetching = true;
-    fetch("/vendor_preview_2026.json?v=50.9").then(r => r.json()).then(data => {
+    fetch("/vendor_preview_2026.json?v=51.0").then(r => r.json()).then(data => {
       if (Array.isArray(data) && data.length) {
         window.VENDOR_PREVIEW_SITES_2026 = data;
         invalidateVendorPreviewCache();
@@ -7818,7 +7852,7 @@ function getVendorPreviewSites() {
     const pUrl = merged.photo ? (merged.photo.startsWith("data:") || merged.photo.includes("?") ? merged.photo : merged.photo + "?v=50.9") : "";
     const w = +(merged.widthFt || 60);
     const h = +(merged.heightFt || 20);
-    const sq = merged.sqft || (w * h);
+    const sq = numSqft(merged) || Math.round(w * h);
     const obj = {
       ...merged,
       widthFt: w,
@@ -8009,7 +8043,7 @@ function openVendorPreviewSite(id) {
           <label class="f">Availability / Date<input class="in" name="availability" value="${esc(s.availability || 'Available')}" style="font-weight:700"></label>
           <label class="f">Monthly Rate / Rent (PKR)<input class="in mono" name="rate" value="${esc(s.rate || 'Rate on Request')}" style="font-weight:800;color:#D9161D"></label>
           <label class="f full">Slide Full Extracted Details / Notes<textarea class="in" name="rawText" rows="3">${esc(s.rawText || '')}</textarea></label>
-          <div class="row full" style="grid-column:1/-1;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <div class="row full" style="grid-column:1/-1;position:sticky;bottom:0;z-index:5;background:var(--bg);padding:12px 0 6px;margin-top:8px;border-top:1px solid var(--line);gap:8px;flex-wrap:wrap">
             <button type="submit" class="btn pri" style="flex:1;min-width:170px;justify-content:center;font-weight:800">💾 ${isNew ? "Add Vendor Site" : "Save Site Changes"}</button>
             ${!isNew ? `<button type="button" class="btn" id="vpCopyToBookedBtn" style="font-weight:700">📋 Copy to Master Booked Sites</button>` : ""}
             ${!isNew ? `<button type="button" class="btn danger" id="vpDeleteSiteBtn" style="font-weight:700">🗑️ Delete</button>` : ""}
@@ -8922,11 +8956,11 @@ const Studio={
  fresh(src){return{id:uid(),title:"",subtitle:"",source:src||{type:"campaign",campaignId:S.campaigns[0]?.id||""},template:"adpulse",layout:"split",groupBy:"none",fields:{status:true,dir:true,size:true,media:true,light:true,dates:true,traffic:true,gps:true,price:true,vendor:true,brand:true,notes:false},summary:true,index:false,onlySummary:!!src?.onlySummary,onlySites:!!src?.onlySites,hideCover:false,slides:[],version:0}},
  open(src,title){this.cfg=this.fresh(src);if(title)this.cfg.title=title;this.build();this.active=true;location.hash="studio";if(route==="studio")render(true)},
  load(deck){this.cfg=JSON.parse(JSON.stringify(deck));if(!this.cfg.layout)this.cfg.layout="split";this.cfg.fields=normFields(this.cfg.fields);this.cfg.summary=this.cfg.summary!==false;this.cfg.index=false;this.active=true;render(true)},
- sitesFor(){const s=this.cfg.source;let list=[];
+ sitesFor(){const s=this.cfg.source;const vpAll=typeof getVendorPreviewSites==="function"?getVendorPreviewSites():[];let list=[];
    if(s.type==="all"){list=S.sites.slice()}
-   else if(s.type==="campaign"){const c=campOf(s.campaignId);list=(c?.siteIds||[]).map(id=>S.sites.find(x=>x&&(x.id===id||x.code===id))).filter(Boolean)}
+   else if(s.type==="campaign"){const c=campOf(s.campaignId);list=(c?.siteIds||[]).map(id=>S.sites.find(x=>x&&(x.id===id||x.code===id))||vpAll.find(x=>x&&(x.id===id||x.code===id))).filter(Boolean)}
    else if(s.type==="filter"){list=S.sites.filter(x=>(!s.area||x.area===s.area)&&(!s.size||sizeOf(x)===s.size)&&(!s.status||effStatus(x)===s.status||(s.status==="booked"&&effStatus(x)==="expiring"))&&(!s.media||x.media===s.media)&&(!s.vendor||x.vendor===s.vendor))}
-   else{const vpAll=typeof getVendorPreviewSites==="function"?getVendorPreviewSites():[];list=(s.ids||[]).map(id=>S.sites.find(x=>x&&(x.id===id||x.code===id))||vpAll.find(x=>x&&(x.id===id||x.code===id))).filter(Boolean);}return list},
+   else{list=(s.ids||[]).map(id=>S.sites.find(x=>x&&(x.id===id||x.code===id))||vpAll.find(x=>x&&(x.id===id||x.code===id))).filter(Boolean);}return list},
  build(){const c=this.cfg;const list=this.sitesFor();const key=({area:x=>x.area,vendor:x=>x.vendor||"AdPulse IMC",size:x=>sizeOf(x),status:x=>STATUS[effStatus(x)],none:()=>""}[c.groupBy])||(()=>"");
     list.sort((a,b)=>String(key(a)).localeCompare(String(key(b)))||(a.sNo||999)-(b.sNo||999)||String(a.code||"").localeCompare(String(b.code||"")));
     c.sitesData=list.map(s=>({
@@ -10641,11 +10675,11 @@ const ACT={
  closedeck:()=>{Studio.active=false;render(true)},
  stsrc:a=>{const c=Studio.cfg;const t=a.dataset.v;c.source=t==="all"?{type:"all"}:t==="campaign"?{type:t,campaignId:S.campaigns[0]?.id||""}:t==="filter"?{type:t}:{...c.source,type:t};c.title="";c.subtitle="";c.slides=[];rebuildStudio()},
  sttpl:a=>{Studio.cfg.template=a.dataset.v;$$(".tpl").forEach(b=>b.classList.toggle("on",b===a));Studio.renderSlides();Studio.dirty()},
- stlayout:a=>{const v=a.dataset.v;if(v==="summary"){Studio.cfg.onlySummary=true;Studio.cfg.onlySites=false;Studio.cfg.summary=true;const sumEl=$("#stSum");if(sumEl)sumEl.checked=true;const osEl=$("#stOnlySummary");if(osEl)osEl.checked=true;const ostEl=$("#stOnlySites");if(ostEl)ostEl.checked=false;}else if(v==="sites"){Studio.cfg.onlySites=true;Studio.cfg.onlySummary=false;Studio.cfg.summary=false;Studio.cfg.hideCover=true;const sumEl=$("#stSum");if(sumEl)sumEl.checked=false;const covEl=$("#stCover");if(covEl)covEl.checked=false;const osEl=$("#stOnlySummary");if(osEl)osEl.checked=false;const ostEl=$("#stOnlySites");if(ostEl)ostEl.checked=true;}else{Studio.cfg.onlySummary=false;Studio.cfg.onlySites=false;Studio.cfg.layout=v;const osEl=$("#stOnlySummary");if(osEl)osEl.checked=false;const ostEl=$("#stOnlySites");if(ostEl)ostEl.checked=false;}$("[data-act='stlayout']").forEach(b=>b.classList.toggle("on",b===a));Studio.renderSlides();Studio.dirty()},
+ stlayout:a=>{const v=a.dataset.v;if(v==="summary"){Studio.cfg.onlySummary=true;Studio.cfg.onlySites=false;Studio.cfg.summary=true;const sumEl=$("#stSum");if(sumEl)sumEl.checked=true;const osEl=$("#stOnlySummary");if(osEl)osEl.checked=true;const ostEl=$("#stOnlySites");if(ostEl)ostEl.checked=false;}else if(v==="sites"){Studio.cfg.onlySites=true;Studio.cfg.onlySummary=false;Studio.cfg.summary=false;Studio.cfg.hideCover=true;const sumEl=$("#stSum");if(sumEl)sumEl.checked=false;const covEl=$("#stCover");if(covEl)covEl.checked=false;const osEl=$("#stOnlySummary");if(osEl)osEl.checked=false;const ostEl=$("#stOnlySites");if(ostEl)ostEl.checked=true;}else{Studio.cfg.onlySummary=false;Studio.cfg.onlySites=false;Studio.cfg.layout=v;const osEl=$("#stOnlySummary");if(osEl)osEl.checked=false;const ostEl=$("#stOnlySites");if(ostEl)ostEl.checked=false;}$$("[data-act='stlayout']").forEach(b=>b.classList.toggle("on",b===a));Studio.renderSlides();Studio.dirty()},
  slmove:a=>{const i=+a.dataset.i,d=+a.dataset.d,s=Studio.cfg.slides;let j=i+d;while(j>=0&&j<s.length&&s[j].hidden)j+=d;if(j<0||j>=s.length)return;[s[i],s[j]]=[s[j],s[i]];Studio.renderSlides();Studio.dirty()},
  slhide:a=>{Studio.cfg.slides[+a.dataset.i].hidden=true;Studio.renderSlides();Studio.dirty()},
  slshow:a=>{Studio.cfg.slides[+a.dataset.i].hidden=false;Studio.renderSlides();Studio.dirty()},
- slphoto:a=>{const v=Studio.cfg.slides[+a.dataset.i];const s=S.sites.find(x=>x.id===v.siteId);const ix=imgIdx(s);if(!ix.length)return;const k=ix.indexOf(v.photo);v.photo=ix[((k<0?ix.length:k)-1+ix.length)%ix.length];Studio.renderSlides();Studio.dirty()},
+ slphoto:a=>{const v=Studio.cfg.slides[+a.dataset.i];const s=Studio.siteOf(v.siteId);const ix=imgIdx(s);if(!ix.length)return;const k=ix.indexOf(v.photo);v.photo=ix[((k<0?ix.length:k)-1+ix.length)%ix.length];Studio.renderSlides();Studio.dirty()},
  export:a=>exportDeck(a.dataset.v),
   sharedeck:async a=>{
     const id=a?.dataset?.id||Studio.cfg?.id;
@@ -10989,7 +11023,7 @@ $("#fileAdd").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(
 applyTheme();boot();
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("/sw.js?v=50.9").then(r=>{
+    navigator.serviceWorker.register("/sw.js?v=51.0").then(r=>{
       r.update();
       if(r.waiting){
         r.waiting.postMessage({type:'SKIP_WAITING'});

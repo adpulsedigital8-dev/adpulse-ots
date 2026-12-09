@@ -5495,7 +5495,7 @@ window.MASTER_SITES_2026 = [
     "lng": 67.07107,
     "width": 4,
     "height": 8,
-    "sqft": "QTY 32",
+    "sqft": 1024,
     "media": "Backlits Pole Sign",
     "light": "lit",
     "facing": "TCF NMC TGT Shahrah-e-Faisal (Vice & versa)",
