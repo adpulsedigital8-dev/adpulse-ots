@@ -1663,9 +1663,9 @@ body.client .tabs{display:none}
 <script src="/claude-shim.js?v=3.1"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="/master_sites_2026.js?v=51.2"></script>
-  <script src="/master_campaigns_2026.js?v=51.2"></script>
-  <script src="/vendor_preview_2026.js?v=51.2"></script>
+  <script src="/master_sites_2026.js?v=51.3"></script>
+  <script src="/master_campaigns_2026.js?v=51.3"></script>
+  <script src="/vendor_preview_2026.js?v=51.3"></script>
 </head>
 <body>
 
@@ -1799,9 +1799,9 @@ function normOohSearch(str){
     .replace(/[\/\\|_,.;:()\[\]{}–—\-]+/g," ")
     .replace(/\s+/g," ").trim();
   s=s
-    .replace(/\bsh(?:a+h?r?a*h?|are?a|ahr|ar)\s*(?:r?e\s*)?faisal\b|\bsh\s+r?e\s+faisal\b|\bshah\s+faisal\s+road\b/g,"shahrahefaisal")
-    .replace(/\bsh(?:a+h?r?a*h?|are?a|ahr|ar)\s*(?:r?e\s*)?quaide+n\b|\bshahrah\s*e\s*quaid\b/g,"shahrahequaideen")
-    .replace(/\bsh(?:a+h?r?a*h?|are?a|ahr|ar)\s*(?:r?e\s*)?pakistan\b/g,"shahrahepakistan")
+    .replace(/\b(?:shah?r(?:a+h?)?e?|sharea)\s*(?:e\s*)?faisal\b|\bshah\s+re\s+faisal\b|\bsh\s+e\s+faisal\b/g,"shahrahefaisal")
+    .replace(/\b(?:shah?r(?:a+h?)?e?|sharea)\s*(?:e\s*)?quaide+n\b|\bshah\s+re\s+quaide+n\b|\bsh\s+e\s+quaide+n\b/g,"shahrahequaideen")
+    .replace(/\b(?:shah?r(?:a+h?)?e?|sharea)\s*(?:e\s*)?pakistan\b|\bshah\s+re\s+pakistan\b|\bsh\s+e\s+pakistan\b/g,"shahrahepakistan")
     .replace(/\bshaheed\s*(?:e\s*)?millat\b/g,"shaheedemillat")
     .replace(/\bkh(?:a?y+a*b+a+n|ybn|yban)\b/g,"khayaban")
     .replace(/\bit+e?h+a+d\b/g,"ittehad")
@@ -1873,10 +1873,15 @@ function matchOohQuery(normHay, rawQuery){
   if(!normHay)return false;
   const groups=parseOohQuery(rawQuery);
   if(!groups.length)return true;
+  const paddedHay=" "+normHay+" ";
   let hayCompact=null;
   return groups.some(({normGrp,compact,tokens})=>{
-    if(normHay.includes(normGrp))return true;
-    if(tokens.every(tok=>normHay.includes(tok)))return true;
+    if(paddedHay.includes(" "+normGrp+" "))return true;
+    if(tokens.length===1){
+      if(normHay.includes(tokens[0]))return true;
+    }else if(tokens.every((tok,i)=>i<tokens.length-1?paddedHay.includes(" "+tok+" "):normHay.includes(tok))){
+      return true;
+    }
     if(compact.length>=4){
       if(hayCompact===null)hayCompact=normHay.replace(/\s+/g,"");
       if(hayCompact.includes(compact))return true;
@@ -8269,7 +8274,7 @@ function getVendorPreviewSites() {
   const raw = window.VENDOR_PREVIEW_SITES_2026 || [];
   if (!raw.length && !_vpFetching) {
     _vpFetching = true;
-    fetch("/vendor_preview_2026.json?v=51.2").then(r => r.json()).then(data => {
+    fetch("/vendor_preview_2026.json?v=51.3").then(r => r.json()).then(data => {
       if (Array.isArray(data) && data.length) {
         window.VENDOR_PREVIEW_SITES_2026 = data;
         invalidateVendorPreviewCache();
@@ -11468,7 +11473,7 @@ $("#fileAdd").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(
 applyTheme();boot();
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("/sw.js?v=51.2").then(r=>{
+    navigator.serviceWorker.register("/sw.js?v=51.3").then(r=>{
       r.update();
       if(r.waiting){
         r.waiting.postMessage({type:'SKIP_WAITING'});
