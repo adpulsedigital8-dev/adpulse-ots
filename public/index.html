@@ -1663,9 +1663,9 @@ body.client .tabs{display:none}
 <script src="/claude-shim.js?v=3.1"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="/master_sites_2026.js?v=51.1"></script>
-  <script src="/master_campaigns_2026.js?v=51.1"></script>
-  <script src="/vendor_preview_2026.js?v=51.1"></script>
+  <script src="/master_sites_2026.js?v=51.2"></script>
+  <script src="/master_campaigns_2026.js?v=51.2"></script>
+  <script src="/vendor_preview_2026.js?v=51.2"></script>
 </head>
 <body>
 
@@ -1883,6 +1883,13 @@ function matchOohQuery(normHay, rawQuery){
     }
     return false;
   });
+}
+function siteTitleSearchText(s){
+  if(!s)return"";
+  return normOohSearch([
+    s.location, s.name, s.title, s.code,
+    s.sNo?("s#"+s.sNo):""
+  ].filter(Boolean).join(" "));
 }
 function siteSearchText(s){
   if(!s)return"";
@@ -6586,8 +6593,9 @@ function openCamp(id){
     const isMaster=s.source==="master";
     const thumb=s.photo||thumbOf(s)||placeholder(s);
     const sStr=s._normSearch||siteSearchText(s);
+    const tStr=s._titleSearch||siteTitleSearchText(s);
     const vKey=isMaster?"__adpulse__":(s.vendor||"Vendor Partner");
-    return `<label class="camp-site-item ${checked?'selected':''}" data-sid="${esc(s.id)}" data-source="${esc(s.source||'master')}" data-area="${esc(s.area||'Karachi')}" data-vendor="${esc(s.vendor||'AdPulse IMC')}" data-vendor-key="${esc(vKey)}" data-search="${esc(sStr)}">
+    return `<label class="camp-site-item ${checked?'selected':''}" data-sid="${esc(s.id)}" data-source="${esc(s.source||'master')}" data-area="${esc(s.area||'Karachi')}" data-vendor="${esc(s.vendor||'AdPulse IMC')}" data-vendor-key="${esc(vKey)}" data-title-search="${esc(tStr)}" data-search="${esc(sStr)}">
       <input type="checkbox" value="${esc(s.id)}" ${checked?"checked":""}>
       <div class="camp-site-thumb">
         <img src="${esc(thumb)}" alt="${esc(s.code)}" loading="lazy" data-sid="${esc(s.id)}" onerror="phFix(this)">
@@ -6619,18 +6627,25 @@ function openCamp(id){
        <span class="pill" id="cCnt" style="font-weight:700;font-size:11px;background:color-mix(in srgb,var(--violet) 15%,transparent);color:var(--violet)">${ids.size} selected</span>
      </div>
      <span class="sp"></span>
-     <input class="in sm" id="cSearch" placeholder="🔍 Search area, road, vendor, code… (e.g. Shahrah-e-Faisal, Clifton)" style="flex:1;min-width:210px;min-height:36px;padding:4px 10px;font-size:12.5px" autocomplete="off">
-     <select class="in sm" id="cVendor" style="max-width:200px;min-height:36px;padding:4px 8px;font-size:12.5px;font-weight:700">
+     <input class="in sm" id="cSearch" placeholder="🔍 Search site name above image (e.g. Shahrah-e-Faisal, Clifton)…" style="flex:1;min-width:200px;min-height:36px;padding:4px 10px;font-size:12.5px" autocomplete="off">
+     <button type="button" class="btn sm pri" id="cScopeToggle" title="Toggle between Exact Site Name Only vs All Fields" style="font-size:11px;padding:4px 9px;font-weight:800;white-space:nowrap">🎯 Site Name</button>
+     <select class="in sm" id="cVendor" style="max-width:190px;min-height:36px;padding:4px 8px;font-size:12.5px;font-weight:700">
        <option value="">All Vendors (${cVendors.length+1})</option>
        <option value="__adpulse__">📋 Master File (${S.sites.length})</option>
        ${cVendors.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("")}
      </select>
-     <select class="in sm" id="cArea" style="max-width:175px;min-height:36px;padding:4px 8px;font-size:12.5px"><option value="">All Areas (${cAreas.length})</option>${opt(cAreas)}</select>
+     <select class="in sm" id="cArea" style="max-width:165px;min-height:36px;padding:4px 8px;font-size:12.5px"><option value="">All Areas (${cAreas.length})</option>${opt(cAreas)}</select>
      <button type="button" class="btn sm ghost" id="cOnlySel" style="font-size:11px;padding:4px 8px;font-weight:700">⭐ Selected</button>
-     <div class="row" style="gap:4px">
-       <button type="button" class="btn sm ghost" id="cSelAll" style="font-size:11px;padding:4px 8px">Select visible</button>
-       <button type="button" class="btn sm ghost" id="cClrAll" style="font-size:11px;padding:4px 8px">Clear</button>
-     </div>
+   </div>
+   <div id="cQuickSelBar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(217,22,29,0.06);border:1px solid rgba(217,22,29,0.22);border-radius:10px;padding:6px 12px">
+     <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12.5px;font-weight:800;color:var(--ink);margin:0">
+       <input type="checkbox" id="cSelAllCk" style="width:17px;height:17px;accent-color:#D9161D;cursor:pointer">
+       <span id="cSelAllLbl">Select All Shown (${allPool.length})</span>
+     </label>
+     <button type="button" class="btn sm" id="cSelOnlyShown" style="font-size:11px;padding:3px 9px;font-weight:800;border:1px solid rgba(217,22,29,0.35);color:#D9161D;background:var(--surface)">🎯 Select ONLY These</button>
+     <span class="sp"></span>
+     <button type="button" class="btn sm ghost" id="cSelAll" style="font-size:11px;padding:3px 8px;font-weight:700">Select Visible</button>
+     <button type="button" class="btn sm ghost" id="cClrAll" style="font-size:11px;padding:3px 8px;color:#D9161D;font-weight:700">Clear All</button>
    </div>
    <div id="cMatchedVendorsBar" style="display:none;background:var(--surface);border:1.5px solid rgba(217,22,29,0.25);border-radius:10px;padding:7px 10px;flex-direction:column;gap:5px"></div>
    <label class="row" style="font-weight:600;font-size:12.5px;flex-wrap:nowrap;align-items:flex-start;background:var(--surface2);padding:9px 12px;border-radius:10px;border:1px solid var(--border)"><input type="checkbox" id="cBook" checked style="width:18px;height:18px;accent-color:var(--violet);flex:none;margin-top:2px"><span>Book the selected Master File sites for the campaign dates. Vendor Preview sites are linked to the campaign deck automatically.</span></label>
@@ -6638,12 +6653,29 @@ function openCamp(id){
    <div class="mf">${id?`<button type="button" class="btn danger" data-act="campdel" data-id="${c.id}">Delete</button>`:""}<span class="sp"></span><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri" type="submit" style="min-width:150px;justify-content:center">${id?"Save Campaign":"Create campaign"}</button></div></form></div>`);
   $("#cColor").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;c.color=b.dataset.v;$$("#cColor .chip").forEach(x=>x.style.borderColor=x===b?"var(--ink)":"transparent")};
   let cOnlySelected=false;
+  let cSiteNameOnly=true;
   let cFilterVendors=new Set();
+  function syncCampQuickSelBar(){
+    const visLabels=$$("#cPick label:not([hidden]):not(.is-hidden)");
+    const visTotal=visLabels.length;
+    const visChecked=visLabels.filter(l=>ids.has(l.dataset.sid||"")).length;
+    const ck=$("#cSelAllCk");
+    const lbl=$("#cSelAllLbl");
+    if(ck){
+      ck.checked=visTotal>0&&visChecked===visTotal;
+      ck.indeterminate=visChecked>0&&visChecked<visTotal;
+    }
+    if(lbl){
+      const hasQ=Boolean(($("#cSearch")?.value||"").trim()||($("#cArea")?.value||"").trim()||($("#cVendor")?.value||"").trim());
+      lbl.textContent=`${hasQ?"Select All Searched":"Select All Shown"} (${visChecked}/${visTotal})`;
+    }
+  }
   function updateCampCount(visCount){
     const el=$("#cCnt");
     const selList=allPool.filter(s=>ids.has(s.id));
     const vCnt=new Set(selList.map(s=>s.vendor||"AdPulse IMC")).size;
     if(el)el.textContent=`${ids.size} selected${vCnt>1?` (${vCnt} vendors)`:""}${typeof visCount==="number"?` · ${visCount} shown`:""}`;
+    syncCampQuickSelBar();
   }
   $("#cPick").onchange=e=>{
     const ck=e.target;
@@ -6669,7 +6701,8 @@ function openCamp(id){
       const vLbl=src==="master"?"📋 Master File":(l.dataset.vendor||"Vendor Partner");
       const selOk=!cOnlySelected||ids.has(sid);
       const areaMatch=!a||(l.dataset.area||"").toLowerCase()===a;
-      const qMatch=!rawQ||matchOohQuery(l.dataset.search||"",rawQ);
+      const hayStr=cSiteNameOnly?(l.dataset.titleSearch||""):(l.dataset.search||"");
+      const qMatch=!rawQ||matchOohQuery(hayStr,rawQ);
       const baseOk=Boolean(selOk&&areaMatch&&qMatch);
       if(baseOk){
         baseCnt++;
@@ -6713,6 +6746,29 @@ function openCamp(id){
       if($("#cVendor"))$("#cVendor").value=cFilterVendors.size===1?[...cFilterVendors][0]:"";
     }
     applyCampFilter();
+  };
+  if($("#cScopeToggle"))$("#cScopeToggle").onclick=()=>{
+    cSiteNameOnly=!cSiteNameOnly;
+    const b=$("#cScopeToggle");
+    if(b){b.textContent=cSiteNameOnly?"🎯 Site Name":"🌐 All Fields";b.classList.toggle("pri",cSiteNameOnly);}
+    applyCampFilter();
+  };
+  if($("#cSelAllCk"))$("#cSelAllCk").onchange=e=>{
+    const check=e.target.checked;
+    $$("#cPick label:not([hidden]):not(.is-hidden) input[type=checkbox]").forEach(ck=>{
+      ck.checked=check;
+      if(check)ids.add(ck.value);else ids.delete(ck.value);
+      ck.closest("label")?.classList.toggle("selected",check);
+    });
+    updateCampCount();
+  };
+  if($("#cSelOnlyShown"))$("#cSelOnlyShown").onclick=()=>{
+    ids.clear();
+    $$("#cPick label input[type=checkbox]").forEach(ck=>{ck.checked=false;ck.closest("label")?.classList.remove("selected");});
+    $$("#cPick label:not([hidden]):not(.is-hidden) input[type=checkbox]").forEach(ck=>{
+      ck.checked=true;ids.add(ck.value);ck.closest("label")?.classList.add("selected");
+    });
+    updateCampCount();
   };
   if($("#cVendor"))$("#cVendor").onchange=()=>{cFilterVendors.clear();if($("#cVendor").value)cFilterVendors.add($("#cVendor").value);applyCampFilter();};
   if($("#cArea"))$("#cArea").onchange=applyCampFilter;
@@ -7167,6 +7223,7 @@ function getAllProposalSitesPool() {
       photos: (s.photos && s.photos.length) ? s.photos : (s.photo ? [{ id: s.id + "-p", src: s.photo, url: s.photo }] : []),
       source: "master",
       sourceLabel: "AdPulse Master Site",
+      _titleSearch: siteTitleSearchText(s),
       _normSearch: siteSearchText({ ...s, source: "master" })
     };
   });
@@ -7199,6 +7256,7 @@ function getAllProposalSitesPool() {
       photos: (s.photos && s.photos.length) ? s.photos : (s.photo ? [{ id: s.id + "-p", src: s.photo, url: s.photo }] : []),
       source: "vendor",
       sourceLabel: "Vendor Preview (" + s.vendor + ")",
+      _titleSearch: s._titleSearch || siteTitleSearchText(s),
       _normSearch: s._normSearch || siteSearchText({ ...s, source: "vendor" })
     };
   });
@@ -7322,6 +7380,7 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
       const isAvail = s.status === "available";
       const thumb = s.photo || thumbOf(s) || placeholder(s);
       const sTokens = s._normSearch || siteSearchText(s);
+      const tTokens = s._titleSearch || siteTitleSearchText(s);
 
       return `<label class="camp-site-item ${isChecked ? 'selected' : ''}" 
         data-sid="${esc(s.id)}" 
@@ -7331,6 +7390,7 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
         data-vendor="${esc(s.vendor)}" 
         data-vendor-key="${isMaster ? '__adpulse__' : esc(s.vendor)}"
         data-avail="${isAvail ? '1' : '0'}"
+        data-title-search="${esc(tTokens)}"
         data-search="${esc(sTokens)}"
         style="position:relative;display:flex;align-items:center;gap:16px;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;border-radius:12px;margin-bottom:8px;background:${isChecked ? 'rgba(217,22,29,0.06)' : 'var(--surface)'};border:1.5px solid ${isChecked ? '#D9161D' : 'var(--border)'};box-shadow:var(--shadow)">
         <input type="checkbox" value="${esc(s.id)}" ${isChecked ? 'checked' : ''} style="width:22px;height:22px;accent-color:#D9161D;flex:none;cursor:pointer">
@@ -7415,10 +7475,12 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
           </div>
 
           <!-- Live Filters Bar -->
-          <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;flex:none">
-            <input class="in" id="pcmSearch" placeholder="🔍 Search area, road, vendor, code… (e.g. Shahrah-e-Faisal, Clifton, DHA)" style="flex:1;min-width:260px;min-height:42px;padding:8px 14px;font-size:13.5px;font-weight:600;border-radius:10px" autocomplete="off">
+          <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;flex:none">
+            <input class="in" id="pcmSearch" placeholder="🔍 Search site name above image (e.g. Shahrah-e-Faisal, Clifton, Ocean Mall)…" style="flex:1;min-width:240px;min-height:42px;padding:8px 14px;font-size:13.5px;font-weight:600;border-radius:10px" autocomplete="off">
+
+            <button type="button" class="btn sm pri" id="pcmScopeToggle" title="Default: matches ONLY the Site Name written above the image (+ Site Code). Click to switch to All Fields." style="min-height:42px;padding:6px 12px;font-size:12px;font-weight:800;border-radius:10px;white-space:nowrap">🎯 Site Name Only</button>
             
-            <select class="in sm" id="pcmVendor" style="min-width:240px;max-width:320px;min-height:42px;padding:6px 10px;font-size:12.5px;font-weight:700;border-radius:10px">
+            <select class="in sm" id="pcmVendor" style="min-width:210px;max-width:280px;min-height:42px;padding:6px 10px;font-size:12.5px;font-weight:700;border-radius:10px">
               <option value="">All Vendors / Advertisers (${cVendors.length + 1})</option>
               <option value="__adpulse__" style="font-weight:800;color:#7C3AED">📋 Master File (${masterSites.length} sites)</option>
               <optgroup label="Vendor Partners">
@@ -7426,18 +7488,30 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
               </optgroup>
             </select>
 
-            <select class="in sm" id="pcmArea" style="max-width:190px;min-height:42px;padding:6px 10px;font-size:12.5px;border-radius:10px">
+            <select class="in sm" id="pcmArea" style="max-width:175px;min-height:42px;padding:6px 10px;font-size:12.5px;border-radius:10px">
               <option value="">All Areas (${cAreas.length})</option>
               ${cAreas.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("")}
             </select>
 
-            <select class="in sm" id="pcmStatus" style="max-width:160px;min-height:42px;padding:6px 10px;font-size:12.5px;border-radius:10px">
+            <select class="in sm" id="pcmStatus" style="max-width:145px;min-height:42px;padding:6px 10px;font-size:12.5px;border-radius:10px">
               <option value="">All Status</option>
               <option value="available">Available Only</option>
               <option value="booked">Date-Locked / Booked</option>
             </select>
 
-            <button type="button" class="btn sm ghost" id="pcmResetFilt" style="font-size:12px;color:var(--muted);font-weight:700">🔄 Reset Filters</button>
+            <button type="button" class="btn sm ghost" id="pcmResetFilt" style="font-size:12px;color:var(--muted);font-weight:700">🔄 Reset</button>
+          </div>
+
+          <!-- Select All Searched / Filtered Bar (Right Below Search Bar) -->
+          <div id="pcmQuickSelBar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:none;background:rgba(217,22,29,0.06);border:1.5px solid rgba(217,22,29,0.22);border-radius:11px;padding:7px 14px">
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:800;color:var(--ink);margin:0">
+              <input type="checkbox" id="pcmSelAllCk" style="width:19px;height:19px;accent-color:#D9161D;cursor:pointer">
+              <span id="pcmSelAllLbl">Select All Shown (${allPool.length})</span>
+            </label>
+            <button type="button" class="btn sm" id="pcmSelOnlySearched" title="Replace previous selection with ONLY the currently searched/filtered sites" style="font-size:11.5px;font-weight:800;padding:4px 10px;background:var(--surface);border:1.5px solid rgba(217,22,29,0.4);color:#D9161D">🎯 Select ONLY Searched</button>
+            <button type="button" class="btn sm ghost" id="pcmDeselectShown" style="font-size:11.5px;font-weight:700;padding:4px 9px;color:var(--muted)">✕ Deselect Shown</button>
+            <span class="sp"></span>
+            <span id="pcmShownInfo" style="font-size:12px;font-weight:700;color:var(--ink2)"></span>
           </div>
 
           <!-- Multi-Vendor Area Filter Selection Bar (Shows all matching vendors in searched area) -->
@@ -7492,6 +7566,32 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
   };
 
   let selectedFilterVendors = new Set();
+  let pcmSiteNameOnly = true;
+
+  const syncQuickSelBar = () => {
+    const visItems = $$("#pcmPickList .camp-site-item:not([hidden]):not(.is-hidden)");
+    const visTotal = visItems.length;
+    const visSelected = visItems.filter(l => PCF.selected.has(l.dataset.sid || "")).length;
+    const visVendors = new Set(visItems.map(l => l.dataset.vendor || "AdPulse IMC")).size;
+    const ck = $("#pcmSelAllCk");
+    const lbl = $("#pcmSelAllLbl");
+    const info = $("#pcmShownInfo");
+    const hasFilter = Boolean(($("#pcmSearch")?.value || "").trim() || ($("#pcmArea")?.value || "").trim() || ($("#pcmVendor")?.value || "").trim() || selectedFilterVendors.size > 0);
+    if (ck) {
+      ck.checked = visTotal > 0 && visSelected === visTotal;
+      ck.indeterminate = visSelected > 0 && visSelected < visTotal;
+    }
+    if (lbl) {
+      lbl.textContent = `${hasFilter ? "Select All Searched" : "Select All Shown"} (${visSelected}/${visTotal})`;
+    }
+    const onlyBtn = $("#pcmSelOnlySearched");
+    if (onlyBtn) {
+      onlyBtn.textContent = `🎯 Select ONLY These (${visTotal})`;
+    }
+    if (info) {
+      info.textContent = `Showing ${visTotal} site${visTotal !== 1 ? "s" : ""} across ${visVendors} vendor${visVendors !== 1 ? "s" : ""} · Mode: ${pcmSiteNameOnly ? "Site Name Only" : "All Fields"}`;
+    }
+  };
 
   const applyModalFilter = () => {
     const rawQ = ($("#pcmSearch")?.value || "").trim();
@@ -7528,8 +7628,9 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
       // 3. Status match
       const stMatch = !st || (st === "available" ? l.dataset.avail === "1" : l.dataset.avail === "0");
 
-      // 4. Canonical super-strong search match
-      const qMatch = !rawQ || matchOohQuery(l.dataset.search || "", rawQ);
+      // 4. Canonical super-strong search match (Default: Exact Site Name above image + Code; Optional: All Fields)
+      const searchHay = pcmSiteNameOnly ? (l.dataset.titleSearch || "") : (l.dataset.search || "");
+      const qMatch = !rawQ || matchOohQuery(searchHay, rawQ);
 
       const baseMatch = Boolean(srcMatch && aMatch && stMatch && qMatch);
       if (baseMatch) {
@@ -7614,7 +7715,77 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
     }
 
     updateModalStats(visibleCount);
+    syncQuickSelBar();
   };
+
+  // Search Scope Toggle (Site Name Only vs All Fields)
+  if ($("#pcmScopeToggle")) {
+    $("#pcmScopeToggle").onclick = () => {
+      pcmSiteNameOnly = !pcmSiteNameOnly;
+      const b = $("#pcmScopeToggle");
+      if (b) {
+        b.textContent = pcmSiteNameOnly ? "🎯 Site Name Only" : "🌐 All Fields";
+        b.classList.toggle("pri", pcmSiteNameOnly);
+      }
+      const inp = $("#pcmSearch");
+      if (inp) {
+        inp.placeholder = pcmSiteNameOnly
+          ? "🔍 Search site name above image (e.g. Shahrah-e-Faisal, Clifton, Ocean Mall)…"
+          : "🔍 Search all fields: location, direction, area, vendor, rate, code…";
+      }
+      applyModalFilter();
+    };
+  }
+
+  // Below-Search Select All Checkbox (selects/deselects ONLY currently searched/visible sites)
+  if ($("#pcmSelAllCk")) {
+    $("#pcmSelAllCk").onchange = e => {
+      const check = e.target.checked;
+      $$("#pcmPickList .camp-site-item:not([hidden]):not(.is-hidden) input[type=checkbox]").forEach(ck => {
+        ck.checked = check;
+        if (check) PCF.selected.add(ck.value);
+        else PCF.selected.delete(ck.value);
+        ck.closest("label")?.classList.toggle("selected", check);
+      });
+      updateModalStats();
+      syncQuickSelBar();
+      if (activeSource === "selected" && !check) applyModalFilter();
+    };
+  }
+
+  // Select ONLY Searched / Visible Sites (replaces any prior selection so only searched sites remain selected)
+  if ($("#pcmSelOnlySearched")) {
+    $("#pcmSelOnlySearched").onclick = () => {
+      PCF.selected.clear();
+      $$("#pcmPickList .camp-site-item input[type=checkbox]").forEach(ck => {
+        ck.checked = false;
+        ck.closest("label")?.classList.remove("selected");
+      });
+      let cnt = 0;
+      $$("#pcmPickList .camp-site-item:not([hidden]):not(.is-hidden) input[type=checkbox]").forEach(ck => {
+        ck.checked = true;
+        PCF.selected.add(ck.value);
+        ck.closest("label")?.classList.add("selected");
+        cnt++;
+      });
+      updateModalStats();
+      syncQuickSelBar();
+      toast(`🎯 Selected ONLY ${cnt} searched site${cnt !== 1 ? "s" : ""}!`);
+    };
+  }
+
+  if ($("#pcmDeselectShown")) {
+    $("#pcmDeselectShown").onclick = () => {
+      $$("#pcmPickList .camp-site-item:not([hidden]):not(.is-hidden) input[type=checkbox]").forEach(ck => {
+        ck.checked = false;
+        PCF.selected.delete(ck.value);
+        ck.closest("label")?.classList.remove("selected");
+      });
+      updateModalStats();
+      syncQuickSelBar();
+      if (activeSource === "selected") applyModalFilter();
+    };
+  }
 
   // Multi-Vendor Filter Pill click handler
   const mvBarEl = $("#pcmMatchedVendorsBar");
@@ -7675,6 +7846,7 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
       else PCF.selected.delete(ck.value);
       ck.closest("label")?.classList.toggle("selected", ck.checked);
       updateModalStats();
+      syncQuickSelBar();
       if (activeSource === "selected" && !ck.checked) {
         const lbl = ck.closest("label");
         if (lbl) {
@@ -7730,6 +7902,7 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
       ck.closest("label")?.classList.add("selected");
     });
     updateModalStats();
+    syncQuickSelBar();
     if (activeSource === "selected") applyModalFilter();
   };
 
@@ -7741,6 +7914,7 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
       ck.closest("label")?.classList.remove("selected");
     });
     updateModalStats();
+    syncQuickSelBar();
     if (activeSource === "selected") applyModalFilter();
   };
 
@@ -7752,6 +7926,7 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
     });
     PCF.selected.clear();
     updateModalStats();
+    syncQuickSelBar();
     if (activeSource === "selected") applyModalFilter();
   };
 
@@ -7798,6 +7973,7 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
   if (mhEl) mhEl.ondblclick = toggleFull;
 
   updateModalStats();
+  syncQuickSelBar();
 }
 
 
@@ -8093,7 +8269,7 @@ function getVendorPreviewSites() {
   const raw = window.VENDOR_PREVIEW_SITES_2026 || [];
   if (!raw.length && !_vpFetching) {
     _vpFetching = true;
-    fetch("/vendor_preview_2026.json?v=51.1").then(r => r.json()).then(data => {
+    fetch("/vendor_preview_2026.json?v=51.2").then(r => r.json()).then(data => {
       if (Array.isArray(data) && data.length) {
         window.VENDOR_PREVIEW_SITES_2026 = data;
         invalidateVendorPreviewCache();
@@ -8135,6 +8311,7 @@ function getVendorPreviewSites() {
       area: merged.area || "Karachi"
     };
     obj._searchStr = [obj.code, obj.vendor, obj.name, obj.location, obj.area, obj.city, obj.direction, obj.from, obj.towards, obj.size, obj.availability, obj.rate, obj.media, obj.rawText].filter(Boolean).join(" ").toLowerCase();
+    obj._titleSearch = siteTitleSearchText(obj);
     obj._normSearch = siteSearchText({ ...obj, source: "vendor" });
     return obj;
   });
@@ -11291,7 +11468,7 @@ $("#fileAdd").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(
 applyTheme();boot();
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("/sw.js?v=51.1").then(r=>{
+    navigator.serviceWorker.register("/sw.js?v=51.2").then(r=>{
       r.update();
       if(r.waiting){
         r.waiting.postMessage({type:'SKIP_WAITING'});
