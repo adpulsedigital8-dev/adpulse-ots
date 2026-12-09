@@ -1663,9 +1663,9 @@ body.client .tabs{display:none}
 <script src="/claude-shim.js?v=3.1"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="/master_sites_2026.js?v=51.0"></script>
-  <script src="/master_campaigns_2026.js?v=51.0"></script>
-  <script src="/vendor_preview_2026.js?v=51.0"></script>
+  <script src="/master_sites_2026.js?v=51.1"></script>
+  <script src="/master_campaigns_2026.js?v=51.1"></script>
+  <script src="/vendor_preview_2026.js?v=51.1"></script>
 </head>
 <body>
 
@@ -1791,6 +1791,111 @@ function numSqft(s){
     if(isFinite(cleaned)&&cleaned>0)return Math.round(cleaned);
   }
   return(w>0&&h>0)?Math.round(w*h):0;
+}
+function normOohSearch(str){
+  if(!str)return"";
+  let s=String(str).toLowerCase()
+    .replace(/[’'`"“”]/g,"")
+    .replace(/[\/\\|_,.;:()\[\]{}–—\-]+/g," ")
+    .replace(/\s+/g," ").trim();
+  s=s
+    .replace(/\bsh(?:a+h?r?a*h?|are?a|ahr|ar)\s*(?:r?e\s*)?faisal\b|\bsh\s+r?e\s+faisal\b|\bshah\s+faisal\s+road\b/g,"shahrahefaisal")
+    .replace(/\bsh(?:a+h?r?a*h?|are?a|ahr|ar)\s*(?:r?e\s*)?quaide+n\b|\bshahrah\s*e\s*quaid\b/g,"shahrahequaideen")
+    .replace(/\bsh(?:a+h?r?a*h?|are?a|ahr|ar)\s*(?:r?e\s*)?pakistan\b/g,"shahrahepakistan")
+    .replace(/\bshaheed\s*(?:e\s*)?millat\b/g,"shaheedemillat")
+    .replace(/\bkh(?:a?y+a*b+a+n|ybn|yban)\b/g,"khayaban")
+    .replace(/\bit+e?h+a+d\b/g,"ittehad")
+    .replace(/\bshahe+n\b/g,"shaheen")
+    .replace(/\bbukh?a+ri\b/g,"bukhari")
+    .replace(/\bshamshe+r\b/g,"shamsheer")
+    .replace(/\b(?:d\s*h\s*a|defence|defense)\b/g,"dha")
+    .replace(/\b(?:teen\s*talwar|3\s*swords?|three\s*swords?)\b/g,"teentalwar")
+    .replace(/\b(?:do\s*talwar|2\s*swords?|two\s*swords?)\b/g,"dotalwar")
+    .replace(/\bsea\s*view\b/g,"seaview")
+    .replace(/\bgulistan\s*(?:e\s*)?j[ao]u?ha?r\b/g,"gulistanejohar")
+    .replace(/\bj[ao]u?ha?r\b/g,"johar")
+    .replace(/\bgulshan\s*(?:e\s*)?iqbal\b/g,"gulshaneiqbal")
+    .replace(/\bb[au]?h?a+du?r\s*a+b+a+d\b/g,"bahadurabad")
+    .replace(/\bch[au]ndri?ga?r\b/g,"chundrigar")
+    .replace(/\bha?yde?ri\b/g,"hyderi")
+    .replace(/\bliaq[au]+t\s*a+b+a+d\b/g,"liaquatabad")
+    .replace(/\bsad+a+r\b/g,"saddar")
+    .replace(/\bquaid\s*a+b+a+d\b/g,"quaidabad")
+    .replace(/\blan[dh]+i\b/g,"landhi")
+    .replace(/\bnurse?ry\b/g,"nursery")
+    .replace(/\bkar?saz\b/g,"karsaz")
+    .replace(/\btariq\s*(?:road|rd)\b/g,"tariq road")
+    .replace(/\bbaloch\s*(?:pull?|bridge|colony)\b/g,"baloch")
+    .replace(/\bnatha\s*khan\b/g,"nathakhan")
+    .replace(/\bdrigh\s*road\b/g,"drighroad")
+    .replace(/\bmar+i+ot+\b/g,"marriott")
+    .replace(/\bdolme?n\b/g,"dolmen")
+    .replace(/\bma?c\s*donal+d+s?\b/g,"mcdonalds")
+    .replace(/\bmil+en+i+u+m\b/g,"millennium")
+    .replace(/\bmaus?am[iy]+at\b|\bmosam[iy]+at\b/g,"mausamiyat")
+    .replace(/\bchow?rangi\b/g,"chowrangi")
+    .replace(/\bferoz[ea]?pu?r\b/g,"ferozepur")
+    .replace(/\bq[au]rtaba\b/g,"qartaba")
+    .replace(/\bichh?ra\b/g,"ichhra")
+    .replace(/\bbarkat\s*market\b/g,"barkatmarket")
+    .replace(/\bkhokh?ar\b/g,"khokhar")
+    .replace(/\bshaukat\s*khanum\b/g,"shaukatkhanum")
+    .replace(/\bhafeez\s*cent(?:re|er)\b/g,"hafeezcenter")
+    .replace(/\bcavalry\b/g,"cavalry")
+    .replace(/\bbahria\b/g,"bahria")
+    .replace(/\bsrinagar\b|\bkashmir\s*highway\b/g,"srinagar")
+    .replace(/\bserena\b/g,"serena")
+    .replace(/\bchandni\b/g,"chandni")
+    .replace(/\bbosan\b/g,"bosan")
+    .replace(/\bch[aei]nab\b/g,"chinab")
+    .replace(/\b(\d+)\s*[x×*]\s*(\d+)\b/g,"$1x$2")
+    .replace(/\bf\s*([6-9]|1[0-7])\b/g,"f$1")
+    .replace(/\bg\s*([5-9]|1[0-7])\b/g,"g$1")
+    .replace(/\bi\s*([8-9]|1[0-6])\b/g,"i$1")
+    .replace(/\be\s*([7-9]|11)\b/g,"e$1");
+  return s.replace(/\s+/g," ").trim();
+}
+let _oohQCacheKey="",_oohQCacheGroups=null;
+function parseOohQuery(rawQuery){
+  const raw=String(rawQuery||"").trim();
+  if(raw===_oohQCacheKey&&_oohQCacheGroups)return _oohQCacheGroups;
+  _oohQCacheKey=raw;
+  _oohQCacheGroups=raw.split(/[,|]+/).map(g=>g.trim()).filter(Boolean).map(grp=>{
+    const normGrp=normOohSearch(grp);
+    const compact=normGrp.replace(/\s+/g,"");
+    const tokens=[...new Set(normGrp.split(/\s+/).filter(t=>t&&t!=="e"))];
+    return{normGrp,compact,tokens};
+  }).filter(x=>x.tokens.length>0);
+  return _oohQCacheGroups;
+}
+function matchOohQuery(normHay, rawQuery){
+  if(!rawQuery||!String(rawQuery).trim())return true;
+  if(!normHay)return false;
+  const groups=parseOohQuery(rawQuery);
+  if(!groups.length)return true;
+  let hayCompact=null;
+  return groups.some(({normGrp,compact,tokens})=>{
+    if(normHay.includes(normGrp))return true;
+    if(tokens.every(tok=>normHay.includes(tok)))return true;
+    if(compact.length>=4){
+      if(hayCompact===null)hayCompact=normHay.replace(/\s+/g,"");
+      if(hayCompact.includes(compact))return true;
+    }
+    return false;
+  });
+}
+function siteSearchText(s){
+  if(!s)return"";
+  return normOohSearch([
+    s.sNo?("s#"+s.sNo+" "+s.sNo):"",
+    s.code, s.name, s.title, s.location, s.area, s.city,
+    s.vendor, s.client, s.brand, s.from, s.towards, s.direction,
+    s.media, s.excelMedium, s.medium, s.size,
+    (s.widthFt&&s.heightFt)?(s.widthFt+"x"+s.heightFt):"",
+    s.rate, s.rates, s.availability, s.excelAvailability,
+    s.statusLabel, s.excelStatus, s.vendorEndDate, s.notes, s.rawText,
+    s.source==="master"?"master file adpulse":"vendor preview"
+  ].filter(Boolean).join(" "));
 }
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 S.archivedSites = ls.get("adpulse_archived_sites", []);
@@ -4442,14 +4547,14 @@ function vBookedExpire() {
   const deptIssueList = allBooked.filter(s => /ISSUE/i.test(s.excelStatus || s.statusLabel || ""));
   const extendableList = allBooked.filter(s => /EXTENDABLE/i.test(s.excelStatus || s.statusLabel || ""));
 
-  const q = (BEF.q || "").toLowerCase().trim().replace(/ch[ae]nab/g, "chinab");
+  const rawQ = (BEF.q || "").trim();
   const list = allBooked.filter(s => {
     const st = String(s.excelStatus || s.statusLabel || "");
     if (BEF.cat === "will_end" && !/WILL BE END/i.test(st)) return false;
     if (BEF.cat === "issue" && !/ISSUE/i.test(st)) return false;
     if (BEF.cat === "extendable" && !/EXTENDABLE/i.test(st)) return false;
     if (BEF.vendor && s.vendor !== BEF.vendor) return false;
-    if (q && ![s.sNo, s.code, s.client, s.brand, s.location, s.name, s.vendor, s.vendorEndDate, s.startDate, s.endDate, s.excelAvailability, s.availability, st].join(" ").toLowerCase().includes(q)) return false;
+    if (rawQ && !matchOohQuery(s._normSearch || siteSearchText(s), rawQ)) return false;
     return true;
   }).sort((a, b) => (a.sNo || 999) - (b.sNo || 999));
 
@@ -4996,37 +5101,16 @@ const OOHSiteAIChatbot = {
     const stopWords = new Set(["ka", "ki", "ke", "ko", "se", "mein", "mai", "par", "per", "hai", "hain", "ho", "aur", "and", "or", "the", "in", "on", "at", "for", "of", "to", "show", "tell", "batao", "dikhao", "details", "detail", "site", "sites", "ooh", "adpulse", "billboard", "billboards", "kaunsi", "konsi", "kitni", "kahan", "where", "what", "which", "all", "list", "please", "mujhe", "hamari"]);
     const tokens = q.replace(/[^a-z0-9\s#-]/gi, " ").split(/\s+/).filter(t => t.length >= 2 && !stopWords.has(t));
 
+    const normTokens = normOohSearch(q).split(/\s+/).filter(t => t.length >= 2 && t !== "e" && !stopWords.has(t));
     const scoreSite = (s) => {
-      const hay = [
-        s.sNo ? "s#" + s.sNo : "",
-        s.code,
-        s.location,
-        s.name,
-        s.title,
-        s.area,
-        s.from,
-        s.towards,
-        s.client,
-        s.brand,
-        s.vendor,
-        s.excelMedium,
-        s.media,
-        s.widthFt + "x" + s.heightFt,
-        s.excelAvailability,
-        s.availability,
-        s.excelStatus,
-        s.statusLabel,
-        s.vendorEndDate,
-        s.endDate
-      ].filter(Boolean).join(" ").toLowerCase();
-
+      const hay = s._normSearch || siteSearchText(s);
       let score = 0;
-      for (const tk of tokens) {
+      for (const tk of normTokens) {
         if (hay.includes(tk)) {
           score += 3;
-          if ((s.location || s.name || "").toLowerCase().includes(tk)) score += 4;
-          if ((s.client || s.brand || "").toLowerCase().includes(tk)) score += 4;
-          if ((s.area || "").toLowerCase().includes(tk)) score += 3;
+          if (normOohSearch(s.location || s.name || "").includes(tk)) score += 4;
+          if (normOohSearch(s.client || s.brand || "").includes(tk)) score += 4;
+          if (normOohSearch(s.area || "").includes(tk)) score += 3;
         }
       }
       return score;
@@ -5295,9 +5379,15 @@ function vAiChatbot() {
 
 /* ============ Sites ============ */
 function filtered(){
-  const q=F.q.toLowerCase().trim().replace(/ch[ae]nab/g,"chinab");
-  const pool = (F.status === "archived") ? (S.archivedSites || []) : S.sites;
-  return pool.filter(s=>(!F.area||s.area===F.area)&&(!F.size||sizeOf(s)===F.size)&&(!F.media||s.media===F.media||s.excelMedium===F.media)&&(!F.status||F.status==="archived"||effStatus(s)===F.status||(F.status==="booked"&&effStatus(s)==="expiring"))&&(!F.lit||s.light===F.lit)&&(!F.traffic||s.traffic===F.traffic)&&(!F.vendor||s.vendor===F.vendor)&&(!F.campaign||(campOf(F.campaign)?.siteIds||[]).includes(s.id))&&(!q||[s.sNo,s.code,s.name,s.title,s.location,s.client,s.brand,s.medium,s.excelMedium,s.media,s.area,s.from,s.towards,s.vendor,s.vendorEndDate,s.availability,s.excelAvailability,s.statusLabel,s.excelStatus,s.rates,s.notes].join(" ").toLowerCase().includes(q))).sort((a,b)=>(a.sNo||999)-(b.sNo||999)||(a.code||"").localeCompare(b.code||""));
+  const rawQ = (F.q || "").trim();
+  let pool = (F.status === "archived") ? (S.archivedSites || []) : S.sites;
+  if (F.campaign && F.status !== "archived") {
+    const campIds = new Set(campOf(F.campaign)?.siteIds || []);
+    const allPool = typeof getAllProposalSitesPool === "function" ? getAllProposalSitesPool() : S.sites;
+    const extraVp = allPool.filter(s => s.source === "vendor" && campIds.has(s.id));
+    if (extraVp.length) pool = [...pool, ...extraVp];
+  }
+  return pool.filter(s=>(!F.area||s.area===F.area)&&(!F.size||sizeOf(s)===F.size)&&(!F.media||s.media===F.media||s.excelMedium===F.media)&&(!F.status||F.status==="archived"||effStatus(s)===F.status||(F.status==="booked"&&effStatus(s)==="expiring"))&&(!F.lit||s.light===F.lit)&&(!F.traffic||s.traffic===F.traffic)&&(!F.vendor||s.vendor===F.vendor)&&(!F.campaign||(campOf(F.campaign)?.siteIds||[]).includes(s.id))&&(!rawQ||matchOohQuery(s._normSearch||siteSearchText(s),rawQ))).sort((a,b)=>(a.sNo||999)-(b.sNo||999)||(a.code||"").localeCompare(b.code||""));
 }
 function buildClientSummaryRows(list){
   const counts = new Map();
@@ -5497,7 +5587,8 @@ function card(s){
   const medVal=(s.excelMedium||s.medium||s.media||"HOARDING").toUpperCase();
   const sqftVal=s.excelSqft||s.sqft||((+s.widthFt||0)*(+s.heightFt||0))||"";
   const isArch = !!s.archived;
-  return`<article class="card scard ${sel.has(s.id)?"sel":""} ${isArch?"is-archived":""}" data-act="${isArch?"":"site"}" data-id="${s.id}">
+  const isVp = String(s.id||"").startsWith("vp-");
+  return`<article class="card scard ${sel.has(s.id)?"sel":""} ${isArch?"is-archived":""}" data-act="${isArch?"":(isVp?"vpsite":"site")}" data-id="${s.id}">
   <div class="ph"><img src="${esc(thumbOf(s))}" alt="${esc(s.code)} photo" loading="lazy" data-sid="${s.id}" onerror="phFix(this)">${isArch?`<span class="tag" style="position:absolute;top:8px;left:8px;background:#D9161D;color:#fff;font-weight:800;font-size:11px;z-index:3;padding:3px 8px;border-radius:6px">🗑️ Deleted</span>`:pill(s)}<button class="ck" data-act="${isArch?"none":"sel"}" data-id="${s.id}" aria-label="Select">${sel.has(s.id)?ICON.check:""}</button>${n?`<span class="cnt">${mediaCount(s)}</span>`:""}</div>
   <div class="bd">
     <div class="row" style="gap:6px;align-items:center;margin-bottom:2px">
@@ -6487,11 +6578,16 @@ function timeline(c,big){if(!c.startDate||!c.endDate)return"";const tot=Math.max
 function openCamp(id){
   const c=id?JSON.parse(JSON.stringify(campOf(id))):{id:uid(),name:"",client:"",startDate:today(),endDate:"",color:CCOLORS[S.campaigns.length%CCOLORS.length],siteIds:[]};
   const ids=new Set(c.siteIds||[]);
-  const list=()=>S.sites.slice().sort((a,b)=>a.area.localeCompare(b.area)).map(s=>{
+  const allPool = typeof getAllProposalSitesPool === "function" ? getAllProposalSitesPool() : S.sites;
+  const cAreas=[...new Set([...Object.keys(AREAS),...allPool.map(s=>s.area).filter(Boolean)])].sort();
+  const cVendors=[...new Set(allPool.filter(s=>s.source!=="master").map(s=>s.vendor).filter(Boolean))].sort();
+  const list=()=>allPool.slice().sort((a,b)=>((a.source==="master"?0:1)-(b.source==="master"?0:1))||String(a.area||"").localeCompare(String(b.area||""))).map(s=>{
     const checked=ids.has(s.id);
-    const thumb=thumbOf(s);
-    const sStr=[s.code, s.area, s.name, s.title, s.from, s.towards, s.media, s.brand].join(' ').toLowerCase();
-    return `<label class="camp-site-item ${checked?'selected':''}" data-sid="${esc(s.id)}" data-area="${esc(s.area)}" data-search="${esc(sStr)}">
+    const isMaster=s.source==="master";
+    const thumb=s.photo||thumbOf(s)||placeholder(s);
+    const sStr=s._normSearch||siteSearchText(s);
+    const vKey=isMaster?"__adpulse__":(s.vendor||"Vendor Partner");
+    return `<label class="camp-site-item ${checked?'selected':''}" data-sid="${esc(s.id)}" data-source="${esc(s.source||'master')}" data-area="${esc(s.area||'Karachi')}" data-vendor="${esc(s.vendor||'AdPulse IMC')}" data-vendor-key="${esc(vKey)}" data-search="${esc(sStr)}">
       <input type="checkbox" value="${esc(s.id)}" ${checked?"checked":""}>
       <div class="camp-site-thumb">
         <img src="${esc(thumb)}" alt="${esc(s.code)}" loading="lazy" data-sid="${esc(s.id)}" onerror="phFix(this)">
@@ -6499,16 +6595,17 @@ function openCamp(id){
       <div class="camp-site-body">
         <div class="camp-site-top">
           <span class="camp-site-code">${esc(s.code)}</span>
-          <span class="camp-site-size">${sizeOf(s)} ft</span>
+          <span class="camp-site-size">${s.widthFt||20}×${s.heightFt||40} ft</span>
+          <span style="font-size:10.5px;background:${isMaster?'#7C3AED':'#2563EB'};color:#fff;padding:1.5px 7px;border-radius:5px;font-weight:800">${isMaster?'📋 Master File':('🏢 '+esc(s.vendor||'Vendor'))}</span>
           <span class="camp-site-media">${esc(s.media||"Billboard")}</span>
         </div>
-        <div style="font-weight:700;font-size:13.5px;color:var(--ink);margin:2px 0 1px">${esc(s.name||s.title||s.area)}</div>
+        <div style="font-weight:700;font-size:13.5px;color:var(--ink);margin:2px 0 1px">${esc(s.location||s.name||s.title||s.area)}</div>
         <div class="camp-site-loc">
-          <b>${esc(s.area)}</b> ${(s.from||s.towards)?`· ${esc(s.from||"—")} → ${esc(s.towards||"—")}`:""}
+          <b>${esc(s.area||'Karachi')}</b> ${(s.from||s.towards)?`· ${esc(s.from||"—")} → ${esc(s.towards||"—")}`:""}
         </div>
       </div>
       <div class="camp-site-pill">
-        ${pill(s)}
+        ${isMaster?pill(s):`<span class="pill ${s.status==='available'?'st-available':'st-booked'}" style="font-size:10.5px">${esc(s.availability||'Available')}</span>`}
       </div>
     </label>`;
   }).join("");
@@ -6518,22 +6615,36 @@ function openCamp(id){
    <label class="f">Start<input class="in" type="date" id="cStart" value="${esc(c.startDate)}"></label><label class="f">End<input class="in" type="date" id="cEnd" value="${esc(c.endDate)}"></label></div>
    <div class="row camp-filter-row" style="gap:8px;align-items:center;flex-wrap:wrap">
      <div style="display:flex;align-items:center;gap:8px">
-       <b style="font-size:15px">Sites Inventory</b>
+       <b style="font-size:15px">Sites Inventory (${allPool.length})</b>
        <span class="pill" id="cCnt" style="font-weight:700;font-size:11px;background:color-mix(in srgb,var(--violet) 15%,transparent);color:var(--violet)">${ids.size} selected</span>
      </div>
      <span class="sp"></span>
-     <input class="in sm" id="cSearch" placeholder="🔍 Search code, road, area…" style="max-width:210px;min-height:36px;padding:4px 10px;font-size:12.5px" autocomplete="off">
-     ${(()=>{const cAreas=[...new Set([...Object.keys(AREAS),...S.sites.map(s=>s.area).filter(Boolean)])].sort();return`<select class="in sm" id="cArea" style="max-width:170px;min-height:36px;padding:4px 8px;font-size:12.5px"><option value="">All Areas (${S.sites.length})</option>${opt(cAreas)}</select>`})()}
+     <input class="in sm" id="cSearch" placeholder="🔍 Search area, road, vendor, code… (e.g. Shahrah-e-Faisal, Clifton)" style="flex:1;min-width:210px;min-height:36px;padding:4px 10px;font-size:12.5px" autocomplete="off">
+     <select class="in sm" id="cVendor" style="max-width:200px;min-height:36px;padding:4px 8px;font-size:12.5px;font-weight:700">
+       <option value="">All Vendors (${cVendors.length+1})</option>
+       <option value="__adpulse__">📋 Master File (${S.sites.length})</option>
+       ${cVendors.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("")}
+     </select>
+     <select class="in sm" id="cArea" style="max-width:175px;min-height:36px;padding:4px 8px;font-size:12.5px"><option value="">All Areas (${cAreas.length})</option>${opt(cAreas)}</select>
+     <button type="button" class="btn sm ghost" id="cOnlySel" style="font-size:11px;padding:4px 8px;font-weight:700">⭐ Selected</button>
      <div class="row" style="gap:4px">
-       <button type="button" class="btn sm ghost" id="cSelAll" style="font-size:11px;padding:4px 8px">Select all</button>
+       <button type="button" class="btn sm ghost" id="cSelAll" style="font-size:11px;padding:4px 8px">Select visible</button>
        <button type="button" class="btn sm ghost" id="cClrAll" style="font-size:11px;padding:4px 8px">Clear</button>
      </div>
    </div>
-   <label class="row" style="font-weight:600;font-size:12.5px;flex-wrap:nowrap;align-items:flex-start;background:var(--surface2);padding:9px 12px;border-radius:10px;border:1px solid var(--border)"><input type="checkbox" id="cBook" checked style="width:18px;height:18px;accent-color:var(--violet);flex:none;margin-top:2px"><span>Book the selected sites for the campaign dates. Sites booked by another brand in these dates are skipped.</span></label>
+   <div id="cMatchedVendorsBar" style="display:none;background:var(--surface);border:1.5px solid rgba(217,22,29,0.25);border-radius:10px;padding:7px 10px;flex-direction:column;gap:5px"></div>
+   <label class="row" style="font-weight:600;font-size:12.5px;flex-wrap:nowrap;align-items:flex-start;background:var(--surface2);padding:9px 12px;border-radius:10px;border:1px solid var(--border)"><input type="checkbox" id="cBook" checked style="width:18px;height:18px;accent-color:var(--violet);flex:none;margin-top:2px"><span>Book the selected Master File sites for the campaign dates. Vendor Preview sites are linked to the campaign deck automatically.</span></label>
    <div class="picklist camp-picklist" id="cPick">${list()||'<p style="padding:14px;color:var(--muted);text-align:center">No sites found.</p>'}</div></div>
    <div class="mf">${id?`<button type="button" class="btn danger" data-act="campdel" data-id="${c.id}">Delete</button>`:""}<span class="sp"></span><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri" type="submit" style="min-width:150px;justify-content:center">${id?"Save Campaign":"Create campaign"}</button></div></form></div>`);
   $("#cColor").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;c.color=b.dataset.v;$$("#cColor .chip").forEach(x=>x.style.borderColor=x===b?"var(--ink)":"transparent")};
-  function updateCampCount(){const el=$("#cCnt");if(el)el.textContent=ids.size+" selected"}
+  let cOnlySelected=false;
+  let cFilterVendors=new Set();
+  function updateCampCount(visCount){
+    const el=$("#cCnt");
+    const selList=allPool.filter(s=>ids.has(s.id));
+    const vCnt=new Set(selList.map(s=>s.vendor||"AdPulse IMC")).size;
+    if(el)el.textContent=`${ids.size} selected${vCnt>1?` (${vCnt} vendors)`:""}${typeof visCount==="number"?` · ${visCount} shown`:""}`;
+  }
   $("#cPick").onchange=e=>{
     const ck=e.target;
     if(ck&&ck.type==="checkbox"){
@@ -6545,19 +6656,70 @@ function openCamp(id){
   };
   let _campDebounce = null;
   function applyCampFilter(){
-    const a=($("#cArea")?.value||"").toLowerCase();
-    const q=($("#cSearch")?.value||"").trim().toLowerCase();
+    const a=($("#cArea")?.value||"").toLowerCase().trim();
+    const vDrop=($("#cVendor")?.value||"").trim();
+    const rawQ=($("#cSearch")?.value||"").trim();
+    const vCounts=new Map();
+    const vLabels=new Map();
+    let baseCnt=0,visCnt=0;
     $$("#cPick label").forEach(l=>{
-      const str=(l.dataset.search||l.textContent||"").toLowerCase();
-      const areaMatch=!a||(l.dataset.area||"").toLowerCase().includes(a)||str.includes(a);
-      const qMatch=!q||str.includes(q);
-      const isV=Boolean(areaMatch&&qMatch);l.hidden=!isV;l.classList.toggle("is-hidden",!isV);l.style.setProperty("display",isV?"flex":"none","important");
+      const sid=l.dataset.sid||"";
+      const src=l.dataset.source||"master";
+      const vk=l.dataset.vendorKey||(src==="master"?"__adpulse__":(l.dataset.vendor||""));
+      const vLbl=src==="master"?"📋 Master File":(l.dataset.vendor||"Vendor Partner");
+      const selOk=!cOnlySelected||ids.has(sid);
+      const areaMatch=!a||(l.dataset.area||"").toLowerCase()===a;
+      const qMatch=!rawQ||matchOohQuery(l.dataset.search||"",rawQ);
+      const baseOk=Boolean(selOk&&areaMatch&&qMatch);
+      if(baseOk){
+        baseCnt++;
+        vCounts.set(vk,(vCounts.get(vk)||0)+1);
+        vLabels.set(vk,vLbl);
+      }
+      let vOk=true;
+      if(cFilterVendors.size>0)vOk=cFilterVendors.has(vk);
+      else if(vDrop==="__adpulse__")vOk=src==="master";
+      else if(vDrop)vOk=(l.dataset.vendor||"")===vDrop;
+      const isV=Boolean(baseOk&&vOk);
+      l.hidden=!isV;l.classList.toggle("is-hidden",!isV);l.style.setProperty("display",isV?"flex":"none","important");
+      if(isV)visCnt++;
     });
+    const bar=$("#cMatchedVendorsBar");
+    if(bar){
+      const showBar=Boolean(rawQ||a||cOnlySelected||cFilterVendors.size>0||(vDrop&&visCnt===0&&baseCnt>0));
+      if(showBar&&baseCnt>0){
+        const sorted=[...vCounts.entries()].sort((x,y)=>x[0]==="__adpulse__"?-1:y[0]==="__adpulse__"?1:y[1]-x[1]||x[0].localeCompare(y[0]));
+        const allOn=cFilterVendors.size===0&&!vDrop;
+        bar.style.display="flex";
+        bar.innerHTML=`<div style="font-size:11.5px;font-weight:800;color:var(--ink)">🏢 ${sorted.length} Vendor${sorted.length>1?"s":""} in Area/Search (${baseCnt} Sites):</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;max-height:66px;overflow-y:auto">
+          <button type="button" data-cmv="__all__" style="border:1.5px solid ${allOn?'#D9161D':'var(--border)'};background:${allOn?'#D9161D':'var(--surface2)'};color:${allOn?'#fff':'var(--ink)'};border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;cursor:pointer">${allOn?'✓ ':''}All ${sorted.length} Vendors (${baseCnt})</button>
+          ${sorted.map(([vk,cnt])=>{const on=cFilterVendors.has(vk)||(!cFilterVendors.size&&vDrop===vk);return`<button type="button" data-cmv="${esc(vk)}" style="border:1.5px solid ${on?'#7C3AED':'var(--border)'};background:${on?'#7C3AED':'var(--surface2)'};color:${on?'#fff':'var(--ink)'};border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;cursor:pointer">${on?'✓ ':''}${esc(vLabels.get(vk)||vk)} (${cnt})</button>`}).join("")}
+        </div>`;
+      }else{
+        bar.style.display="none";
+      }
+    }
+    updateCampCount(visCnt);
   }
+  if($("#cMatchedVendorsBar"))$("#cMatchedVendorsBar").onclick=e=>{
+    const b=e.target.closest("[data-cmv]");if(!b)return;
+    const k=b.dataset.cmv;
+    if(k==="__all__"){cFilterVendors.clear();if($("#cVendor"))$("#cVendor").value="";}
+    else{
+      const cur=($("#cVendor")?.value||"").trim();
+      if(cur&&!cFilterVendors.size)cFilterVendors.add(cur);
+      if(cFilterVendors.has(k))cFilterVendors.delete(k);else cFilterVendors.add(k);
+      if($("#cVendor"))$("#cVendor").value=cFilterVendors.size===1?[...cFilterVendors][0]:"";
+    }
+    applyCampFilter();
+  };
+  if($("#cVendor"))$("#cVendor").onchange=()=>{cFilterVendors.clear();if($("#cVendor").value)cFilterVendors.add($("#cVendor").value);applyCampFilter();};
   if($("#cArea"))$("#cArea").onchange=applyCampFilter;
+  if($("#cOnlySel"))$("#cOnlySel").onclick=()=>{cOnlySelected=!cOnlySelected;$("#cOnlySel").classList.toggle("pri",cOnlySelected);applyCampFilter();};
   if($("#cSearch"))$("#cSearch").oninput=()=>{clearTimeout(_campDebounce);_campDebounce=setTimeout(applyCampFilter,70);};
   if($("#cSelAll"))$("#cSelAll").onclick=()=>{
-    $$("#cPick label:not([hidden]) input[type=checkbox]").forEach(ck=>{
+    $$("#cPick label:not([hidden]):not(.is-hidden) input[type=checkbox]").forEach(ck=>{
       ck.checked=true;
       ids.add(ck.value);
       ck.closest("label")?.classList.add("selected");
@@ -6572,6 +6734,7 @@ function openCamp(id){
     });
     updateCampCount();
   };
+  applyCampFilter();
   $("#campForm").onsubmit=async e=>{e.preventDefault();const bookIt=$("#cBook").checked;const n={...c,name:$("#cName").value.trim(),client:$("#cClient").value.trim(),startDate:$("#cStart").value,endDate:$("#cEnd").value,siteIds:[...ids]};try{await put("campaigns",n);closeLayer();let msg=id?"Campaign saved":"Campaign created";
     if(bookIt&&n.startDate&&n.endDate){const brand=n.client||n.name;let b=0,k=0;for(const sid of n.siteIds){const s=S.sites.find(x=>x.id===sid);if(!s)continue;const clash=s.status==="booked"&&s.brand&&s.brand!==brand&&s.bookedTill&&s.bookedTill>=n.startDate&&(!s.bookedFrom||s.bookedFrom<=n.endDate);if(clash){k++;continue}if(s.status==="booked"&&s.brand===brand&&s.bookedFrom===n.startDate&&s.bookedTill===n.endDate)continue;const updatedSite={...s,status:"booked",brand,bookedFrom:n.startDate,bookedTill:n.endDate};const sIdx=S.sites.findIndex(x=>x.id===s.id);if(sIdx>=0)S.sites[sIdx]=updatedSite;await put("sites",updatedSite);b++}
       if(b)msg+=` · ${b} site${b>1?"s":""} booked ${fmtShort(n.startDate)} → ${fmtShort(n.endDate)}`;if(k)msg+=` · ${k} skipped (booked by another brand)`}
@@ -7003,7 +7166,8 @@ function getAllProposalSitesPool() {
       photo: thumbOf(s),
       photos: (s.photos && s.photos.length) ? s.photos : (s.photo ? [{ id: s.id + "-p", src: s.photo, url: s.photo }] : []),
       source: "master",
-      sourceLabel: "AdPulse Master Site"
+      sourceLabel: "AdPulse Master Site",
+      _normSearch: siteSearchText({ ...s, source: "master" })
     };
   });
 
@@ -7020,6 +7184,7 @@ function getAllProposalSitesPool() {
       name: s.name || s.location,
       location: s.location || s.name,
       area: s.area || "Karachi",
+      city: s.city || "",
       widthFt: w,
       heightFt: h,
       sqft: sq,
@@ -7033,7 +7198,8 @@ function getAllProposalSitesPool() {
       photo: s.photo || (s.photos && s.photos[0] ? s.photos[0].src : ""),
       photos: (s.photos && s.photos.length) ? s.photos : (s.photo ? [{ id: s.id + "-p", src: s.photo, url: s.photo }] : []),
       source: "vendor",
-      sourceLabel: "Vendor Preview (" + s.vendor + ")"
+      sourceLabel: "Vendor Preview (" + s.vendor + ")",
+      _normSearch: s._normSearch || siteSearchText({ ...s, source: "vendor" })
     };
   });
 
@@ -7155,7 +7321,7 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
       const isMaster = s.source === "master";
       const isAvail = s.status === "available";
       const thumb = s.photo || thumbOf(s) || placeholder(s);
-      const sTokens = [s.code, s.name, s.location, s.area, s.vendor, s.from, s.towards, s.rate, s.media, s.availability, s.size, isMaster ? 'master file adpulse' : 'vendor preview'].filter(Boolean).join(' ').toLowerCase();
+      const sTokens = s._normSearch || siteSearchText(s);
 
       return `<label class="camp-site-item ${isChecked ? 'selected' : ''}" 
         data-sid="${esc(s.id)}" 
@@ -7250,7 +7416,7 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
 
           <!-- Live Filters Bar -->
           <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;flex:none">
-            <input class="in" id="pcmSearch" placeholder="🔍 Live search code (KHI-S01..S84, VP-...), location, road, area, vendor, rate…" style="flex:1;min-width:260px;min-height:42px;padding:8px 14px;font-size:13.5px;font-weight:600;border-radius:10px" autocomplete="off">
+            <input class="in" id="pcmSearch" placeholder="🔍 Search area, road, vendor, code… (e.g. Shahrah-e-Faisal, Clifton, DHA)" style="flex:1;min-width:260px;min-height:42px;padding:8px 14px;font-size:13.5px;font-weight:600;border-radius:10px" autocomplete="off">
             
             <select class="in sm" id="pcmVendor" style="min-width:240px;max-width:320px;min-height:42px;padding:6px 10px;font-size:12.5px;font-weight:700;border-radius:10px">
               <option value="">All Vendors / Advertisers (${cVendors.length + 1})</option>
@@ -7260,7 +7426,7 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
               </optgroup>
             </select>
 
-            <select class="in sm" id="pcmArea" style="max-width:180px;min-height:42px;padding:6px 10px;font-size:12.5px;border-radius:10px">
+            <select class="in sm" id="pcmArea" style="max-width:190px;min-height:42px;padding:6px 10px;font-size:12.5px;border-radius:10px">
               <option value="">All Areas (${cAreas.length})</option>
               ${cAreas.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("")}
             </select>
@@ -7273,6 +7439,9 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
 
             <button type="button" class="btn sm ghost" id="pcmResetFilt" style="font-size:12px;color:var(--muted);font-weight:700">🔄 Reset Filters</button>
           </div>
+
+          <!-- Multi-Vendor Area Filter Selection Bar (Shows all matching vendors in searched area) -->
+          <div id="pcmMatchedVendorsBar" style="display:none;flex:none;background:var(--surface);border:1.5px solid rgba(217,22,29,0.28);border-radius:12px;padding:8px 12px;gap:6px;flex-direction:column"></div>
 
           <!-- Picklist Container -->
           <div class="picklist camp-picklist" id="pcmPickList" style="flex:1 1 auto;min-height:120px;overflow-y:auto;border:1.5px solid var(--border);border-radius:14px;background:var(--surface2);padding:10px">
@@ -7322,22 +7491,28 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
     }
   };
 
+  let selectedFilterVendors = new Set();
+
   const applyModalFilter = () => {
-    const q = ($("#pcmSearch")?.value || "").toLowerCase().trim().replace(/ch[ae]nab/g, "chinab");
-    const v = ($("#pcmVendor")?.value || "").trim();
+    const rawQ = ($("#pcmSearch")?.value || "").trim();
+    const vDrop = ($("#pcmVendor")?.value || "").trim();
     const a = ($("#pcmArea")?.value || "").toLowerCase().trim();
     const st = ($("#pcmStatus")?.value || "").trim();
 
     const items = $$("#pcmPickList .camp-site-item");
     let visibleCount = 0;
 
-    // Tokenize search query for multi-keyword matching
-    const qTokens = q.split(/\s+/).filter(Boolean);
+    // Tally all matching vendors in the current Area / Search / Status filter BEFORE vendor filter
+    const matchedVendorCounts = new Map();
+    const matchedVendorLabels = new Map();
+    let totalBaseMatches = 0;
 
     items.forEach(l => {
       const sid = l.dataset.sid || "";
       const isSelected = PCF.selected.has(sid);
       const src = l.dataset.source || "";
+      const vKey = l.dataset.vendorKey || (src === "master" ? "__adpulse__" : (l.dataset.vendor || ""));
+      const vLabel = src === "master" ? "📋 Master File" : (l.dataset.vendor || "Vendor Partner");
 
       // 1. Source / Selected Only tab match
       let srcMatch = true;
@@ -7346,47 +7521,126 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
       } else if (activeSource !== "all") {
         srcMatch = src === activeSource;
       }
-      
-      // 2. Vendor / Advertiser dropdown match
-      let vMatch = true;
-      if (v === "__adpulse__") {
-        vMatch = src === "master";
-      } else if (v) {
-        vMatch = (l.dataset.vendor || "") === v;
-      }
 
-      // 3. Area match
+      // 2. Area match (matches enriched area OR normalized search text for area)
       const aMatch = !a || (l.dataset.area || "").toLowerCase() === a;
 
-      // 4. Status match
+      // 3. Status match
       const stMatch = !st || (st === "available" ? l.dataset.avail === "1" : l.dataset.avail === "0");
-      
-      // 5. Search query match (fast match on pre-indexed data-search attribute)
-      let qMatch = true;
-      if (qTokens.length) {
-        const textToSearch = l.dataset.search || (
-          (l.dataset.sid || "") + " " +
-          (l.dataset.code || "") + " " +
-          (l.dataset.vendor || "") + " " +
-          (l.dataset.area || "")
-        ).toLowerCase();
-        const normSearch = textToSearch.replace(/[-\s]/g, "");
 
-        qMatch = qTokens.every(tok => {
-          const normTok = tok.replace(/[-\s]/g, "");
-          return textToSearch.includes(tok) || (normTok && normSearch.includes(normTok));
-        });
+      // 4. Canonical super-strong search match
+      const qMatch = !rawQ || matchOohQuery(l.dataset.search || "", rawQ);
+
+      const baseMatch = Boolean(srcMatch && aMatch && stMatch && qMatch);
+      if (baseMatch) {
+        totalBaseMatches++;
+        matchedVendorCounts.set(vKey, (matchedVendorCounts.get(vKey) || 0) + 1);
+        matchedVendorLabels.set(vKey, vLabel);
       }
 
-      const isVis = Boolean(srcMatch && vMatch && aMatch && stMatch && qMatch);
+      // 5. Vendor filter (supports multi-vendor chips OR single dropdown)
+      let vMatch = true;
+      if (selectedFilterVendors.size > 0) {
+        vMatch = selectedFilterVendors.has(vKey);
+      } else if (vDrop === "__adpulse__") {
+        vMatch = src === "master";
+      } else if (vDrop) {
+        vMatch = (l.dataset.vendor || "") === vDrop;
+      }
+
+      const isVis = Boolean(baseMatch && vMatch);
       l.hidden = !isVis;
       l.classList.toggle("is-hidden", !isVis);
       l.style.setProperty("display", isVis ? "flex" : "none", "important");
       if (isVis) visibleCount++;
     });
 
+    // Update #pcmVendor dropdown option counts dynamically when area/search is active
+    const vSel = $("#pcmVendor");
+    if (vSel) {
+      const hasNarrow = Boolean(rawQ || a || st || activeSource !== "all");
+      [...vSel.options].forEach(optEl => {
+        const val = optEl.value;
+        if (!val) {
+          optEl.textContent = hasNarrow
+            ? `All Matching Vendors (${matchedVendorCounts.size} vendors · ${totalBaseMatches} sites)`
+            : `All Vendors / Advertisers (${cVendors.length + 1})`;
+        } else if (val === "__adpulse__") {
+          const cnt = hasNarrow ? (matchedVendorCounts.get("__adpulse__") || 0) : masterSites.length;
+          optEl.textContent = `📋 Master File (${cnt} sites)`;
+        } else {
+          const cnt = hasNarrow ? (matchedVendorCounts.get(val) || 0) : (vendorCounts[val] || 0);
+          optEl.textContent = `${val} (${cnt} sites)`;
+        }
+      });
+    }
+
+    // Render interactive Matching Vendors in Filter Selection Bar
+    const vBar = $("#pcmMatchedVendorsBar");
+    if (vBar) {
+      const showBar = Boolean(rawQ || a || st || selectedFilterVendors.size > 0 || (vDrop && visibleCount === 0 && totalBaseMatches > 0));
+      if (showBar && totalBaseMatches > 0) {
+        const sortedVendors = [...matchedVendorCounts.entries()].sort((x, y) => {
+          if (x[0] === "__adpulse__") return -1;
+          if (y[0] === "__adpulse__") return 1;
+          return y[1] - x[1] || x[0].localeCompare(y[0]);
+        });
+        const allActive = selectedFilterVendors.size === 0 && !vDrop;
+        const hiddenByVendorWarn = (visibleCount === 0 && totalBaseMatches > 0)
+          ? `<button type="button" class="btn sm pri" data-mv-key="__all__" style="font-size:11px;font-weight:800;padding:4px 10px;background:#D9161D">🔓 Show All ${sortedVendors.length} Matching Vendors (${totalBaseMatches} Sites)</button>`
+          : "";
+        vBar.style.display = "flex";
+        vBar.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-size:12px;font-weight:800;color:var(--ink)">🏢 ${sortedVendors.length} Vendor${sortedVendors.length > 1 ? "s" : ""} in Filter Selection (${totalBaseMatches} Sites):</span>
+            <span style="font-size:11px;color:var(--muted)">Click vendors below to filter single or multiple vendors together</span>
+            ${hiddenByVendorWarn}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:76px;overflow-y:auto;padding-top:2px">
+            <button type="button" data-mv-key="__all__" style="border:1.5px solid ${allActive ? '#D9161D' : 'var(--border)'};background:${allActive ? '#D9161D' : 'var(--surface2)'};color:${allActive ? '#fff' : 'var(--ink)'};border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;cursor:pointer">${allActive ? '✓ ' : ''}All ${sortedVendors.length} Vendors (${totalBaseMatches})</button>
+            ${sortedVendors.map(([vk, cnt]) => {
+              const isOn = selectedFilterVendors.has(vk) || (!selectedFilterVendors.size && vDrop === vk);
+              const lbl = matchedVendorLabels.get(vk) || vk;
+              return `<button type="button" data-mv-key="${esc(vk)}" style="border:1.5px solid ${isOn ? '#7C3AED' : 'var(--border)'};background:${isOn ? '#7C3AED' : 'var(--surface2)'};color:${isOn ? '#fff' : 'var(--ink)'};border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700;cursor:pointer">${isOn ? '✓ ' : ''}${esc(lbl)} <span style="opacity:0.85">(${cnt})</span></button>`;
+            }).join("")}
+          </div>
+        `;
+      } else if (showBar && totalBaseMatches === 0) {
+        vBar.style.display = "flex";
+        vBar.innerHTML = `<div style="font-size:12px;font-weight:700;color:#D9161D">⚠️ No sites matched this search/filter combination. Try shorter keywords (e.g. <b>Faisal</b>, <b>Clifton</b>, <b>DHA</b>) or click <b>Reset Filters</b>.</div>`;
+      } else {
+        vBar.style.display = "none";
+      }
+    }
+
     updateModalStats(visibleCount);
   };
+
+  // Multi-Vendor Filter Pill click handler
+  const mvBarEl = $("#pcmMatchedVendorsBar");
+  if (mvBarEl) {
+    mvBarEl.onclick = e => {
+      const btn = e.target.closest("[data-mv-key]");
+      if (!btn) return;
+      const key = btn.dataset.mvKey;
+      if (key === "__all__") {
+        selectedFilterVendors.clear();
+        if ($("#pcmVendor")) $("#pcmVendor").value = "";
+      } else {
+        // If dropdown was holding a single vendor, seed the set from it first
+        const curDrop = ($("#pcmVendor")?.value || "").trim();
+        if (curDrop && !selectedFilterVendors.size) {
+          selectedFilterVendors.add(curDrop);
+        }
+        if (selectedFilterVendors.has(key)) selectedFilterVendors.delete(key);
+        else selectedFilterVendors.add(key);
+        if ($("#pcmVendor")) {
+          $("#pcmVendor").value = selectedFilterVendors.size === 1 ? [...selectedFilterVendors][0] : "";
+        }
+      }
+      applyModalFilter();
+    };
+  }
 
   // Wire Source Segment Tabs
   const tabBtns = $$("#pcmSourceTabs button");
@@ -7396,14 +7650,17 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
       btn.classList.add("on");
       activeSource = btn.dataset.msrc;
       if (activeSource === "master") {
+        selectedFilterVendors.clear();
         if ($("#pcmVendor") && $("#pcmVendor").value !== "__adpulse__") {
           $("#pcmVendor").value = "";
         }
       } else if (activeSource === "vendor") {
+        selectedFilterVendors.delete("__adpulse__");
         if ($("#pcmVendor") && $("#pcmVendor").value === "__adpulse__") {
           $("#pcmVendor").value = "";
         }
       } else if (activeSource === "selected") {
+        selectedFilterVendors.clear();
         if ($("#pcmVendor")) $("#pcmVendor").value = "";
       }
       applyModalFilter();
@@ -7438,6 +7695,8 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
   }
   if ($("#pcmVendor")) $("#pcmVendor").onchange = () => {
     const v = $("#pcmVendor").value;
+    selectedFilterVendors.clear();
+    if (v) selectedFilterVendors.add(v);
     if (v === "__adpulse__") {
       activeSource = "master";
       tabBtns.forEach(b => b.classList.toggle("on", b.dataset.msrc === "master"));
@@ -7453,6 +7712,7 @@ function openProposeCampaignModal(preSelectedIds, defaultTitle) {
   if ($("#pcmStatus")) $("#pcmStatus").onchange = applyModalFilter;
 
   if ($("#pcmResetFilt")) $("#pcmResetFilt").onclick = () => {
+    selectedFilterVendors.clear();
     if ($("#pcmSearch")) $("#pcmSearch").value = "";
     if ($("#pcmVendor")) $("#pcmVendor").value = "";
     if ($("#pcmArea")) $("#pcmArea").value = "";
@@ -7551,7 +7811,7 @@ function vProposeCampaign() {
   const vendorSites = allPool.filter(s => s.source === "vendor");
 
   // Filter pool
-  const q = (PCF.q || "").toLowerCase().trim().replace(/ch[ae]nab/g, "chinab");
+  const rawQ = (PCF.q || "").trim();
   const filtered = allPool.filter(s => {
     if (PCF.source === "master" && s.source !== "master") return false;
     if (PCF.source === "vendor" && s.source !== "vendor") return false;
@@ -7559,9 +7819,8 @@ function vProposeCampaign() {
     if (PCF.area && s.area.toLowerCase() !== PCF.area.toLowerCase()) return false;
     if (PCF.media && s.media !== PCF.media) return false;
     if (PCF.status && s.status !== PCF.status) return false;
-    if (!q) return true;
-    const haystack = [s.code, s.vendor, s.name, s.location, s.area, s.media, s.rate, s.from, s.towards, s.availability].join(" ").toLowerCase();
-    return haystack.includes(q);
+    if (!rawQ) return true;
+    return matchOohQuery(s._normSearch || siteSearchText(s), rawQ);
   });
 
   const allVendors = [...new Set(allPool.map(s => s.vendor).filter(Boolean))].sort();
@@ -7820,7 +8079,7 @@ function openMasterVendorDeck() {
 
 
 /* ============ Vendors Sites Preview (52 Vendor PPT & PDF Presentations) ============ */
-const VPF = { vendor: "", q: "", media: "", status: "", view: "cards", groupsShown: 8 };
+const VPF = { vendor: "", area: "", q: "", media: "", status: "", view: "cards", groupsShown: 8 };
 
 let _vpFetching = false;
 let _cachedVendorSites = null;
@@ -7834,7 +8093,7 @@ function getVendorPreviewSites() {
   const raw = window.VENDOR_PREVIEW_SITES_2026 || [];
   if (!raw.length && !_vpFetching) {
     _vpFetching = true;
-    fetch("/vendor_preview_2026.json?v=51.0").then(r => r.json()).then(data => {
+    fetch("/vendor_preview_2026.json?v=51.1").then(r => r.json()).then(data => {
       if (Array.isArray(data) && data.length) {
         window.VENDOR_PREVIEW_SITES_2026 = data;
         invalidateVendorPreviewCache();
@@ -7875,7 +8134,8 @@ function getVendorPreviewSites() {
       rates: merged.rate || "Rate on Request",
       area: merged.area || "Karachi"
     };
-    obj._searchStr = [obj.code, obj.vendor, obj.name, obj.location, obj.direction, obj.from, obj.towards, obj.size, obj.availability, obj.rate, obj.media, obj.rawText].filter(Boolean).join(" ").toLowerCase();
+    obj._searchStr = [obj.code, obj.vendor, obj.name, obj.location, obj.area, obj.city, obj.direction, obj.from, obj.towards, obj.size, obj.availability, obj.rate, obj.media, obj.rawText].filter(Boolean).join(" ").toLowerCase();
+    obj._normSearch = siteSearchText({ ...obj, source: "vendor" });
     return obj;
   });
   return _cachedVendorSites;
@@ -8206,14 +8466,16 @@ function vVendorsPreview() {
   });
   const vendorGroups = [...vendorGroupsMap.values()];
 
-  const q = (VPF.q || "").toLowerCase().trim().replace(/ch[ae]nab/g, "chinab");
+  const rawQ = (VPF.q || "").trim();
   const filteredSites = all.filter(s =>
     (!VPF.vendor || s.vendor === VPF.vendor) &&
+    (!VPF.area || (s.area || "").toLowerCase() === VPF.area.toLowerCase()) &&
     (!VPF.media || s.media === VPF.media) &&
     (!VPF.status || s.status === VPF.status) &&
-    (!q || (s._searchStr ? s._searchStr.includes(q) : [s.code, s.vendor, s.name, s.location, s.direction, s.from, s.towards, s.size, s.availability, s.rate, s.media, s.rawText].join(" ").toLowerCase().includes(q)))
+    (!rawQ || matchOohQuery(s._normSearch || siteSearchText(s), rawQ))
   );
 
+  const areaTypes = [...new Set(all.map(s => s.area).filter(Boolean))].sort();
   const mediaTypes = [...new Set(all.map(s => s.media).filter(Boolean))].sort();
   const totalAvail = all.filter(s => s.status === "available").length;
   const totalBooked = all.length - totalAvail;
@@ -8248,20 +8510,24 @@ function vVendorsPreview() {
 
   const filterBar = `
     <div class="filters" style="margin-bottom:16px">
-      <input class="in" id="vpSearch" style="max-width:240px;min-height:42px;padding:8px 12px;font-size:13.5px" placeholder="Search vendor, location, rate, size…" value="${esc(VPF.q)}">
-      <select class="in" id="vpVendorSel" style="max-width:240px;min-height:42px;font-weight:700">
+      <input class="in" id="vpSearch" style="max-width:260px;min-height:42px;padding:8px 12px;font-size:13.5px" placeholder="Search area, road, vendor, rate, size…" value="${esc(VPF.q)}">
+      <select class="in" id="vpVendorSel" style="max-width:230px;min-height:42px;font-weight:700">
         <option value="">All ${vendorGroups.length} Vendors (${all.length} Sites)</option>
         ${vendorGroups.map(vg => `<option value="${esc(vg.name)}" ${VPF.vendor === vg.name ? 'selected' : ''}>${esc(vg.name)} (${vg.total})</option>`).join("")}
       </select>
-      <select class="in" id="vpMediaSel" style="max-width:190px;min-height:42px">
+      <select class="in" id="vpAreaSel" style="max-width:190px;min-height:42px;font-weight:700">
+        <option value="">All Areas (${areaTypes.length})</option>
+        ${opt(areaTypes, VPF.area)}
+      </select>
+      <select class="in" id="vpMediaSel" style="max-width:180px;min-height:42px">
         <option value="">All Media Types (${mediaTypes.length})</option>
         ${opt(mediaTypes, VPF.media)}
       </select>
-      <select class="in" id="vpStatusSel" style="max-width:170px;min-height:42px">
+      <select class="in" id="vpStatusSel" style="max-width:160px;min-height:42px">
         <option value="">All Status</option>
         ${opt([["available","Available / Immediate"],["booked","Booked / Date Locked"]], VPF.status)}
       </select>
-      ${(VPF.vendor || VPF.q || VPF.media || VPF.status) ? `<button class="btn sm ghost" data-act="vpclear">Clear Filters</button>` : ""}
+      ${(VPF.vendor || VPF.area || VPF.q || VPF.media || VPF.status) ? `<button class="btn sm ghost" data-act="vpclear">Clear Filters</button>` : ""}
       <span class="sp"></span>
       <div class="seg" role="tablist">
         <button class="${VPF.view === 'cards' ? 'on' : ''}" data-act="vpview" data-v="cards">Vendor Cards</button>
@@ -8327,7 +8593,7 @@ function vVendorsPreview() {
       </div>
     `).join("");
   } else {
-    const isShowingAllVendors = !VPF.vendor && !q;
+    const isShowingAllVendors = !VPF.vendor && !VPF.area && !rawQ;
     const groupsLimit = (isShowingAllVendors && activeGroups.length > 8) ? (VPF.groupsShown || 8) : activeGroups.length;
     const shownGroups = activeGroups.slice(0, groupsLimit);
     const remainingCount = activeGroups.length - shownGroups.length;
@@ -9637,8 +9903,8 @@ async function deleteSites(ids){
 function openArchivedSitesModal(){
   const arch = S.archivedSites || [];
   const renderList = (filterText = "") => {
-    const q = filterText.toLowerCase().trim();
-    const filteredArch = arch.filter(s => !q || [s.sNo, s.code, s.location, s.name, s.area, s.client, s.brand, s.vendor].join(" ").toLowerCase().includes(q));
+    const rawQ = String(filterText || "").trim();
+    const filteredArch = arch.filter(s => !rawQ || matchOohQuery(s._normSearch || siteSearchText(s), rawQ));
     
     if(!filteredArch.length) {
       return emptyState(arch.length ? "No deleted sites match your search" : "Recycle Bin is empty", arch.length ? "Try different search terms." : "When you delete sites, they will be kept here safely so you can restore them anytime.");
@@ -9941,10 +10207,11 @@ function palette(){
   let idx=0,items=[];
   let _palDebounce = null;
   const run=()=>{
-    const q=(inp?inp.value:"").toLowerCase().trim().replace(/ch[ae]nab/g,"chinab");
-    const vpSites = q ? (getVendorPreviewSites().filter(s => s._searchStr ? s._searchStr.includes(q) : [s.code,s.vendor,s.location,s.name].join(" ").toLowerCase().includes(q)).slice(0, 6)) : [];
+    const rawQ=(inp?inp.value:"").trim();
+    const q=rawQ.toLowerCase();
+    const vpSites = rawQ ? (getVendorPreviewSites().filter(s => matchOohQuery(s._normSearch || siteSearchText(s), rawQ)).slice(0, 10)) : [];
     items=[
-      ...S.sites.filter(s=>[s.code,s.area,s.from,s.towards,s.brand,s.tagline,s.media].join(" ").toLowerCase().includes(q)).slice(0,10).map(s=>({
+      ...S.sites.filter(s=>!rawQ||matchOohQuery(s._normSearch||siteSearchText(s),rawQ)).slice(0,10).map(s=>({
         h:`<div style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1">
              <div style="display:flex;align-items:center;gap:8px">
                <span class="mono" style="color:var(--violet);font-weight:700">${esc(s.code)}</span>
@@ -10785,7 +11052,7 @@ savedeck:async()=>{const c=Studio.cfg;c.version=(c.version||0)+1;try{await put("
  mastervendordeck:()=>openMasterVendorDeck(),
  vpfiltervendor:(a)=>{VPF.vendor=a.dataset.vendor||"";VPF.groupsShown=999;render(true)},
  vpview:(a)=>{VPF.view=a.dataset.v||"cards";render(true)},
- vpclear:()=>{VPF.vendor="";VPF.q="";VPF.media="";VPF.status="";VPF.groupsShown=8;render(true)},
+ vpclear:()=>{VPF.vendor="";VPF.area="";VPF.q="";VPF.media="";VPF.status="";VPF.groupsShown=8;render(true)},
  vploadmore:()=>{VPF.groupsShown=(VPF.groupsShown||8)+8;render(true)},
  vploadall:()=>{VPF.groupsShown=999;render(true)},
  vpsite:(a)=>openVendorPreviewSite(a.dataset.id),
@@ -10813,7 +11080,7 @@ savedeck:async()=>{const c=Studio.cfg;c.version=(c.version||0)+1;try{await put("
  pcview:(a)=>{PCF.view=a.dataset.v||"cards";render(true)},
  pcselall:()=>{
    const allPool=getAllProposalSitesPool();
-   const q=(PCF.q||"").toLowerCase().trim();
+   const rawQ=(PCF.q||"").trim();
    const filtered=allPool.filter(s=>{
      if(PCF.source==="master"&&s.source!=="master")return false;
      if(PCF.source==="vendor"&&s.source!=="vendor")return false;
@@ -10821,8 +11088,8 @@ savedeck:async()=>{const c=Studio.cfg;c.version=(c.version||0)+1;try{await put("
      if(PCF.area&&s.area.toLowerCase()!==PCF.area.toLowerCase())return false;
      if(PCF.media&&s.media!==PCF.media)return false;
      if(PCF.status&&s.status!==PCF.status)return false;
-     if(!q)return true;
-     return [s.code,s.vendor,s.name,s.location,s.area,s.media,s.rate,s.from,s.towards].join(" ").toLowerCase().includes(q);
+     if(!rawQ)return true;
+     return matchOohQuery(s._normSearch||siteSearchText(s),rawQ);
    });
    filtered.forEach(s=>PCF.selected.add(s.id));
    render(true);
@@ -10978,7 +11245,8 @@ document.addEventListener("change",e=>{const t=e.target;
  if(t.id==="pcAreaSel"){PCF.area=t.value;render(true)}
  if(t.id==="pcMediaSel"){PCF.media=t.value;render(true)}
  if(t.id==="pcStatusSel"){PCF.status=t.value;render(true)}
- if(t.id==="vpVendorSel"){VPF.vendor=t.value;render(true)}
+ if(t.id==="vpVendorSel"){VPF.vendor=t.value;VPF.groupsShown=999;render(true)}
+ if(t.id==="vpAreaSel"){VPF.area=t.value;VPF.groupsShown=999;render(true)}
  if(t.id==="vpMediaSel"){VPF.media=t.value;render(true)}
  if(t.id==="vpStatusSel"){VPF.status=t.value;render(true)}
  if(t.dataset.act==="setrole"){ACT.setrole(t)}
@@ -11023,7 +11291,7 @@ $("#fileAdd").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(
 applyTheme();boot();
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("/sw.js?v=51.0").then(r=>{
+    navigator.serviceWorker.register("/sw.js?v=51.1").then(r=>{
       r.update();
       if(r.waiting){
         r.waiting.postMessage({type:'SKIP_WAITING'});
